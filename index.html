@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>PromoPDF HD — Product Brochure Generator</title>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -88,7 +88,9 @@
       color: #38bdf8;
       margin-top: 10px;
       min-height: 20px;
+      word-break: break-word;
     }
+    .status.err { color: #f87171; }
     .preview-list { display: grid; gap: 12px; margin-top: 12px; }
     .preview-card {
       background: #0b1120;
@@ -104,6 +106,7 @@
     }
     .preview-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       margin-top: 8px;
@@ -112,14 +115,12 @@
     .preview-actions span {
       font-size: 0.8rem;
       color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      width: 100%;
     }
     .preview-actions button {
-      width: auto;
+      flex: 1;
       margin: 0;
-      padding: 8px 12px;
+      padding: 9px 10px;
       font-size: 0.82rem;
     }
   </style>
@@ -127,7 +128,7 @@
 <body>
   <div class="wrap">
     <h1>PromoPDF HD</h1>
-    <p class="sub">Create 1920 × 1080 Full HD product showcase slides as individual PDF files on Android.</p>
+    <p class="sub">Generate 1920 × 1080 Full HD product showcase images and individual PDFs on Android.</p>
 
     <div class="panel">
       <label for="files">1. Upload 1 or Multiple Product Images</label>
@@ -158,8 +159,8 @@
       <label for="cta">6. Offer / Contact Footer</label>
       <input id="cta" type="text" value="Order Now • Special Launch Pricing Available" />
 
-      <button id="generateBtn" class="btn-primary">Generate Full HD Previews</button>
-      <button id="downloadAllBtn" class="btn-secondary" hidden>Download All Individual PDFs</button>
+      <button id="generateBtn" type="button" class="btn-primary">Generate Full HD Images &amp; PDFs</button>
+      <button id="downloadAllBtn" type="button" class="btn-secondary" hidden>Download All Individual PDFs</button>
       <div id="status" class="status"></div>
     </div>
 
@@ -167,6 +168,14 @@
   </div>
 
   <script>
+    window.addEventListener("error", (e) => {
+      const s = document.getElementById("status");
+      if (s) {
+        s.className = "status err";
+        s.textContent = "Error: " + (e.message || "Script failed to run.");
+      }
+    });
+
     const THEMES = {
       sunset: {
         bg1: "#1f1135", bg2: "#7c2d12", bg3: "#f59e0b",
@@ -242,17 +251,15 @@
 
     function loadImage(file) {
       return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          resolve(img);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error(`Unsupported image format: ${file.name}. Use JPG or PNG.`));
+          img.src = reader.result;
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error(`Could not read ${file.name}`));
-        };
-        img.src = url;
+        reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+        reader.readAsDataURL(file);
       });
     }
 
@@ -265,7 +272,6 @@
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      // Layered studio background
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, t.bg1);
       grad.addColorStop(0.58, t.bg2);
@@ -273,21 +279,18 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Soft ambient spotlight behind product showcase
       const spot = ctx.createRadialGradient(1320, 500, 80, 1320, 500, 720);
       spot.addColorStop(0, t.glow);
       spot.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = spot;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle decorative studio arcs
       ctx.strokeStyle = "rgba(255,255,255,0.08)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(1320, 520, 470, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Left copy panel
       ctx.fillStyle = t.panel;
       roundRect(ctx, 88, 96, 760, 888, 36);
       ctx.fill();
@@ -295,7 +298,6 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Badge pill
       ctx.fillStyle = t.accent;
       roundRect(ctx, 140, 152, 340, 52, 26);
       ctx.fill();
@@ -303,15 +305,7 @@
       ctx.font = "800 22px system-ui, -apple-system, sans-serif";
       ctx.fillText(opts.badge.toUpperCase().slice(0, 24), 168, 186);
 
-      // Product Title
       ctx.fillStyle = t.text;
       ctx.font = "800 62px system-ui, -apple-system, sans-serif";
       const titleLines = wrapLines(ctx, opts.title, 650, 2);
       let y = 290;
-      for (const l of titleLines) {
-        ctx.fillText(l, 140, y);
-        y += 74;
-      }
-
-      // Practical purpose highlight
-      y += 12;

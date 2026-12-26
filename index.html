@@ -174,7 +174,7 @@
       const statusEl = document.getElementById("status");
       const enc = new TextEncoder();
 
-      let generated = [];
+      let generated = new Array();
 
       function setStatus(msg, isErr) {
         statusEl.className = isErr ? "status err" : "status";
@@ -207,7 +207,7 @@
 
       function wrapLines(ctx, text, maxW, maxLines) {
         const words = text.split(/\s+/).filter(Boolean);
-        const lines = [];
+        const lines = new Array();
         let cur = "";
         for (let i = 0; i < words.length; i++) {
           const word = words.at(i);
@@ -252,8 +252,8 @@
       }
 
       function buildPdfFromJpeg(jpegBytes, w, h) {
-        const parts = [];
-        const offsets = [];
+        const parts = new Array();
+        const offsets = new Array();
         let pos = 0;
 
         function pushBytes(u8) {
@@ -300,4 +300,3 @@
 
         const xrefPos = pos;
         pushStr("xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n");
-        for (let i = 0; i < offsets.length; i++) {

@@ -2,37 +2,24 @@
 <html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>PromoPDF HD — Product Brochure Generator</title>
-  <script src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>PromoPDF HD</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --line: #26334d;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-2: #fb923c;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 16px 16px 40px;
       font-family: system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      padding-bottom: 40px;
+      background: #0b1120;
+      color: #f8fafc;
     }
     .wrap { max-width: 680px; margin: 0 auto; }
     h1 { font-size: 1.35rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin: 0 0 16px; }
     .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
+      background: #131c31;
+      border: 1px solid #26334d;
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
@@ -40,27 +27,19 @@
     label {
       display: block;
       font-size: 0.82rem;
-      color: var(--muted);
+      color: #94a3b8;
       margin: 10px 0 5px;
       font-weight: 600;
     }
     label:first-child { margin-top: 0; }
-    input[type="text"], textarea, select {
+    input[type="text"], textarea, select, input[type="file"] {
       width: 100%;
       background: #0b1120;
-      color: var(--text);
-      border: 1px solid var(--line);
+      color: #f8fafc;
+      border: 1px solid #26334d;
       border-radius: 10px;
       padding: 11px 12px;
       font-size: 0.95rem;
-    }
-    input[type="file"] {
-      width: 100%;
-      padding: 10px;
-      background: #0b1120;
-      border: 1px dashed #475569;
-      border-radius: 10px;
-      color: var(--text);
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     button {
@@ -71,18 +50,17 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, #f97316, #fb923c);
       color: #0b1120;
     }
     .btn-secondary {
       background: #1e293b;
-      color: var(--text);
-      border: 1px solid var(--line);
+      color: #f8fafc;
+      border: 1px solid #334155;
     }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .status {
       font-size: 0.88rem;
       color: #38bdf8;
@@ -92,51 +70,48 @@
     }
     .status.err { color: #f87171; }
     .preview-list { display: grid; gap: 12px; margin-top: 12px; }
-    .preview-card {
-      background: #0b1120;
-      border: 1px solid var(--line);
+    .card {
+      background: #131c31;
+      border: 1px solid #26334d;
       border-radius: 12px;
       padding: 10px;
     }
-    .preview-card img {
+    .card img {
       width: 100%;
       height: auto;
       border-radius: 8px;
       display: block;
     }
-    .preview-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
+    .meta {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 8px 0 4px;
+      word-break: break-all;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .preview-actions span {
-      font-size: 0.8rem;
-      color: var(--muted);
-      width: 100%;
-    }
-    .preview-actions button {
-      flex: 1;
-      margin: 0;
-      padding: 9px 10px;
-      font-size: 0.82rem;
+    .actions button {
+      margin-top: 4px;
+      padding: 10px;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>PromoPDF HD</h1>
-    <p class="sub">Generate 1920 × 1080 Full HD product showcase images and individual PDFs on Android.</p>
+    <p class="sub">Offline-ready 1920 × 1080 Full HD product image &amp; individual PDF maker.</p>
 
     <div class="panel">
-      <label for="files">1. Upload 1 or Multiple Product Images</label>
+      <label for="files">1. Select 1 or Multiple Product Images</label>
       <input id="files" type="file" accept="image/*" multiple />
 
       <div class="row">
         <div>
-          <label for="theme">2. Background Theme</label>
+          <label for="theme">2. Background Style</label>
           <select id="theme">
             <option value="sunset">Warm Sunset Studio</option>
             <option value="midnight">Midnight Luxe Gold</option>
@@ -145,167 +120,183 @@
           </select>
         </div>
         <div>
-          <label for="badge">3. Usage Tagline</label>
+          <label for="badge">3. Usage Badge</label>
           <input id="badge" type="text" value="IN-USE SHOWCASE" />
         </div>
       </div>
 
       <label for="purpose">4. Assigned Purpose (How Customers Use It)</label>
-      <input id="purpose" type="text" placeholder="e.g., Fast daily kitchen blending and smoothie prep" />
+      <input id="purpose" type="text" placeholder="e.g., Daily kitchen blending and smoothie prep" />
 
-      <label for="promo">5. Marketing &amp; Sales Lines (leave blank for auto copy)</label>
-      <textarea id="promo" rows="3" placeholder="Built for effortless everyday results.&#10;Saves time with reliable, durable performance.&#10;Limited-time launch offer — order yours today."></textarea>
+      <label for="promo">5. Marketing &amp; Sales Lines (one per line, optional)</label>
+      <textarea id="promo" rows="3" placeholder="Built for fast, dependable everyday results.&#10;Practical design made for its exact purpose.&#10;Special promotional offer — order today."></textarea>
 
-      <label for="cta">6. Offer / Contact Footer</label>
+      <label for="cta">6. Bottom Offer / Contact Strip</label>
       <input id="cta" type="text" value="Order Now • Special Launch Pricing Available" />
 
-      <button id="generateBtn" type="button" class="btn-primary">Generate Full HD Images &amp; PDFs</button>
-      <button id="downloadAllBtn" type="button" class="btn-secondary" hidden>Download All Individual PDFs</button>
-      <div id="status" class="status"></div>
+      <button id="genBtn" type="button" class="btn-primary">Generate Full HD Images &amp; PDFs</button>
+      <button id="allPdfBtn" type="button" class="btn-secondary" hidden>Download All Individual PDFs</button>
+      <div id="status" class="status">Ready. Pick one or more product photos above.</div>
     </div>
 
-    <div id="previews" class="preview-list"></div>
+    <div id="output" class="preview-list"></div>
   </div>
 
   <script>
-    window.addEventListener("error", (e) => {
-      const s = document.getElementById("status");
-      if (s) {
-        s.className = "status err";
-        s.textContent = "Error: " + (e.message || "Script failed to run.");
-      }
-    });
-
-    const THEMES = {
-      sunset: {
-        bg1: "#1f1135", bg2: "#7c2d12", bg3: "#f59e0b",
-        glow: "rgba(253, 186, 116, 0.36)",
-        accent: "#fb923c", panel: "rgba(15, 10, 28, 0.72)",
-        text: "#fff7ed", muted: "#fed7aa"
-      },
-      midnight: {
-        bg1: "#090d16", bg2: "#172554", bg3: "#1e293b",
-        glow: "rgba(250, 204, 21, 0.28)",
-        accent: "#facc15", panel: "rgba(9, 13, 22, 0.76)",
-        text: "#f8fafc", muted: "#cbd5e1"
-      },
-      mint: {
-        bg1: "#052e2b", bg2: "#0f766e", bg3: "#34d399",
-        glow: "rgba(167, 243, 208, 0.34)",
-        accent: "#5eead4", panel: "rgba(4, 34, 32, 0.72)",
-        text: "#f0fdfa", muted: "#ccfbf1"
-      },
-      indigo: {
-        bg1: "#0f172a", bg2: "#312e81", bg3: "#6366f1",
-        glow: "rgba(165, 180, 252, 0.34)",
-        accent: "#a5b4fc", panel: "rgba(15, 23, 42, 0.74)",
-        text: "#eef2ff", muted: "#c7d2fe"
-      }
-    };
-
-    const filesInput = document.getElementById("files");
-    const generateBtn = document.getElementById("generateBtn");
-    const downloadAllBtn = document.getElementById("downloadAllBtn");
-    const previewsEl = document.getElementById("previews");
-    const statusEl = document.getElementById("status");
-
-    let renderedItems = [];
-
-    function cleanTitle(filename) {
-      const base = filename.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
-      if (!base) return "Featured Product";
-      return base.replace(/\b\w/g, (c) => c.toUpperCase());
-    }
-
-    function safeSlug(name) {
-      return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product";
-    }
-
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function wrapLines(ctx, text, maxWidth, maxLines) {
-      const words = text.split(/\s+/).filter(Boolean);
-      const lines = [];
-      let line = "";
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = word;
-          if (lines.length === maxLines) return lines;
-        } else {
-          line = test;
+    (function () {
+      const THEMES = {
+        sunset: {
+          bg1: "#1f1135", bg2: "#7c2d12", bg3: "#f59e0b",
+          glow: "rgba(253, 186, 116, 0.36)", accent: "#fb923c",
+          panel: "rgba(15, 10, 28, 0.74)", text: "#fff7ed", muted: "#fed7aa"
+        },
+        midnight: {
+          bg1: "#090d16", bg2: "#172554", bg3: "#1e293b",
+          glow: "rgba(250, 204, 21, 0.28)", accent: "#facc15",
+          panel: "rgba(9, 13, 22, 0.78)", text: "#f8fafc", muted: "#cbd5e1"
+        },
+        mint: {
+          bg1: "#052e2b", bg2: "#0f766e", bg3: "#34d399",
+          glow: "rgba(167, 243, 208, 0.34)", accent: "#5eead4",
+          panel: "rgba(4, 34, 32, 0.74)", text: "#f0fdfa", muted: "#ccfbf1"
+        },
+        indigo: {
+          bg1: "#0f172a", bg2: "#312e81", bg3: "#6366f1",
+          glow: "rgba(165, 180, 252, 0.34)", accent: "#a5b4fc",
+          panel: "rgba(15, 23, 42, 0.76)", text: "#eef2ff", muted: "#c7d2fe"
         }
+      };
+
+      const filesEl = document.getElementById("files");
+      const genBtn = document.getElementById("genBtn");
+      const allPdfBtn = document.getElementById("allPdfBtn");
+      const outputEl = document.getElementById("output");
+      const statusEl = document.getElementById("status");
+      const enc = new TextEncoder();
+
+      let generated = [];
+
+      function setStatus(msg, isErr) {
+        statusEl.className = isErr ? "status err" : "status";
+        statusEl.textContent = msg;
       }
-      if (line && lines.length < maxLines) lines.push(line);
-      return lines;
-    }
 
-    function loadImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error(`Unsupported image format: ${file.name}. Use JPG or PNG.`));
-          img.src = reader.result;
-        };
-        reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
-        reader.readAsDataURL(file);
-      });
-    }
+      function titleFromName(filename) {
+        const clean = filename.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+        if (!clean) return "Featured Product";
+        return clean.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      }
 
-    function renderFullHDSlide(img, opts) {
-      const W = 1920;
-      const H = 1080;
-      const t = THEMES[opts.theme] || THEMES.sunset;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
+      function slugify(text) {
+        return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "product";
+      }
 
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, t.bg1);
-      grad.addColorStop(0.58, t.bg2);
-      grad.addColorStop(1, t.bg3);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
 
-      const spot = ctx.createRadialGradient(1320, 500, 80, 1320, 500, 720);
-      spot.addColorStop(0, t.glow);
-      spot.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = spot;
-      ctx.fillRect(0, 0, W, H);
+      function wrapLines(ctx, text, maxW, maxLines) {
+        const words = text.split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = "";
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? cur + " " + words.at(i) : words.at(i);
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = words.at(i);
+            if (lines.length === maxLines) return lines;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur && lines.length < maxLines) lines.push(cur);
+        return lines;
+      }
 
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(1320, 520, 470, 0, Math.PI * 2);
-      ctx.stroke();
+      function loadPhoto(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            const img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () {
+              reject(new Error("Could not decode " + file.name + ". Try JPG or PNG."));
+            };
+            img.src = reader.result;
+          };
+          reader.onerror = function () {
+            reject(new Error("Could not read file " + file.name));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
-      ctx.fillStyle = t.panel;
-      roundRect(ctx, 88, 96, 760, 888, 36);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      function canvasToJpegBlob(canvas) {
+        return new Promise(function (resolve, reject) {
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob);
+            else reject(new Error("Failed to encode Full HD JPEG."));
+          }, "image/jpeg", 0.94);
+        });
+      }
 
-      ctx.fillStyle = t.accent;
-      roundRect(ctx, 140, 152, 340, 52, 26);
-      ctx.fill();
-      ctx.fillStyle = "#0b1120";
-      ctx.font = "800 22px system-ui, -apple-system, sans-serif";
-      ctx.fillText(opts.badge.toUpperCase().slice(0, 24), 168, 186);
+      function buildPdfFromJpeg(jpegBytes, w, h) {
+        const parts = [];
+        const offsets = [];
+        let pos = 0;
 
-      ctx.fillStyle = t.text;
-      ctx.font = "800 62px system-ui, -apple-system, sans-serif";
-      const titleLines = wrapLines(ctx, opts.title, 650, 2);
-      let y = 290;
+        function pushBytes(u8) {
+          parts.push(u8);
+          pos += u8.length;
+        }
+        function pushStr(s) {
+          pushBytes(enc.encode(s));
+        }
+        function addObj(num, bodyParts) {
+          offsets.push(pos);
+          pushStr(num + " 0 obj\n");
+          for (let i = 0; i < bodyParts.length; i++) {
+            const bp = bodyParts.at(i);
+            if (typeof bp === "string") pushStr(bp);
+            else pushBytes(bp);
+          }
+          pushStr("\nendobj\n");
+        }
+
+        pushStr("%PDF-1.4\n");
+        addObj(1, new Array("<< /Type /Catalog /Pages 2 0 R >>"));
+        addObj(2, new Array("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+        addObj(
+          3,
+          new Array(
+            "<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 " +
+              w + " " + h + "] /Contents 5 0 R >>"
+          )
+        );
+        addObj(
+          4,
+          new Array(
+            "<< /Type /XObject /Subtype /Image /Width " + w +
+              " /Height " + h +
+              " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+              jpegBytes.length + " >>\nstream\n",
+            jpegBytes,
+            "\nendstream"
+          )
+        );
+        const content = "q\n" + w + " 0 0 " + h + " 0 0 cm\n/Im0 Do\nQ\n";
+        addObj(5, new Array("<< /Length " + content.length + " >>\nstream\n" + content + "endstream"));
+
+        const xrefPos = pos;
+        pushStr("xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n");
+        for (let i = 0; i < offsets.length; i++) {
+          const padded = String(offsets.at(i)).padStart(10, "0");
+          pushStr(padded + " 00000 n \n");
+        }
+        pushStr(

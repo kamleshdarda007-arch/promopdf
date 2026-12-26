@@ -103,7 +103,7 @@
 <body>
   <div class="wrap">
     <h1>PromoPDF HD</h1>
-    <p class="sub">Offline-ready 1920 × 1080 Full HD product image &amp; individual PDF maker.</p>
+    <p class="sub">Offline-ready 1920 x 1080 Full HD product image and individual PDF maker.</p>
 
     <div class="panel">
       <label for="files">1. Select 1 or Multiple Product Images</label>
@@ -128,11 +128,11 @@
       <label for="purpose">4. Assigned Purpose (How Customers Use It)</label>
       <input id="purpose" type="text" placeholder="e.g., Daily kitchen blending and smoothie prep" />
 
-      <label for="promo">5. Marketing &amp; Sales Lines (one per line, optional)</label>
-      <textarea id="promo" rows="3" placeholder="Built for fast, dependable everyday results.&#10;Practical design made for its exact purpose.&#10;Special promotional offer — order today."></textarea>
+      <label for="promo">5. Marketing and Sales Lines (one per line, optional)</label>
+      <textarea id="promo" rows="3" placeholder="Built for fast, dependable everyday results.&#10;Practical design made for its exact purpose.&#10;Special promotional offer - order today."></textarea>
 
       <label for="cta">6. Bottom Offer / Contact Strip</label>
-      <input id="cta" type="text" value="Order Now • Special Launch Pricing Available" />
+      <input id="cta" type="text" value="Order Now - Special Launch Pricing Available" />
 
       <button id="genBtn" type="button" class="btn-primary">Generate Full HD Images &amp; PDFs</button>
       <button id="allPdfBtn" type="button" class="btn-secondary" hidden>Download All Individual PDFs</button>
@@ -144,7 +144,7 @@
 
   <script>
     (function () {
-      const THEMES = {
+      var THEMES = {
         sunset: {
           bg1: "#1f1135", bg2: "#7c2d12", bg3: "#f59e0b",
           glow: "rgba(253, 186, 116, 0.36)", accent: "#fb923c",
@@ -167,14 +167,13 @@
         }
       };
 
-      const filesEl = document.getElementById("files");
-      const genBtn = document.getElementById("genBtn");
-      const allPdfBtn = document.getElementById("allPdfBtn");
-      const outputEl = document.getElementById("output");
-      const statusEl = document.getElementById("status");
-      const enc = new TextEncoder();
-
-      let generated = new Array();
+      var filesEl = document.getElementById("files");
+      var genBtn = document.getElementById("genBtn");
+      var allPdfBtn = document.getElementById("allPdfBtn");
+      var outputEl = document.getElementById("output");
+      var statusEl = document.getElementById("status");
+      var enc = new TextEncoder();
+      var generated = new Array();
 
       function setStatus(msg, isErr) {
         statusEl.className = isErr ? "status err" : "status";
@@ -186,7 +185,7 @@
       });
 
       function titleFromName(filename) {
-        const clean = filename.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+        var clean = filename.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
         if (!clean) return "Featured Product";
         return clean.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
       }
@@ -206,12 +205,12 @@
       }
 
       function wrapLines(ctx, text, maxW, maxLines) {
-        const words = text.split(/\s+/).filter(Boolean);
-        const lines = new Array();
-        let cur = "";
-        for (let i = 0; i < words.length; i++) {
-          const word = words.at(i);
-          const test = cur ? cur + " " + word : word;
+        var words = text.split(/\s+/).filter(Boolean);
+        var lines = new Array();
+        var cur = "";
+        for (var i = 0; i < words.length; i++) {
+          var word = words.at(i);
+          var test = cur ? cur + " " + word : word;
           if (ctx.measureText(test).width > maxW && cur) {
             lines.push(cur);
             cur = word;
@@ -226,9 +225,9 @@
 
       function loadPhoto(file) {
         return new Promise(function (resolve, reject) {
-          const reader = new FileReader();
+          var reader = new FileReader();
           reader.onload = function () {
-            const img = new Image();
+            var img = new Image();
             img.onload = function () { resolve(img); };
             img.onerror = function () {
               reject(new Error("Could not decode " + file.name + ". Use JPG or PNG."));
@@ -252,9 +251,9 @@
       }
 
       function buildPdfFromJpeg(jpegBytes, w, h) {
-        const parts = new Array();
-        const offsets = new Array();
-        let pos = 0;
+        var parts = new Array();
+        var offsets = new Array();
+        var pos = 0;
 
         function pushBytes(u8) {
           parts.push(u8);
@@ -266,8 +265,8 @@
         function addObj(num, bodyParts) {
           offsets.push(pos);
           pushStr(num + " 0 obj\n");
-          for (let i = 0; i < bodyParts.length; i++) {
-            const bp = bodyParts.at(i);
+          for (var i = 0; i < bodyParts.length; i++) {
+            var bp = bodyParts.at(i);
             if (typeof bp === "string") pushStr(bp);
             else pushBytes(bp);
           }
@@ -277,26 +276,14 @@
         pushStr("%PDF-1.4\n");
         addObj(1, Array.of("<< /Type /Catalog /Pages 2 0 R >>"));
         addObj(2, Array.of("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
-        addObj(
-          3,
-          Array.of(
-            "<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 " +
-              w + " " + h + "] /Contents 5 0 R >>"
-          )
-        );
-        addObj(
-          4,
-          Array.of(
-            "<< /Type /XObject /Subtype /Image /Width " + w +
-              " /Height " + h +
-              " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
-              jpegBytes.length + " >>\nstream\n",
-            jpegBytes,
-            "\nendstream"
-          )
-        );
-        const content = "q\n" + w + " 0 0 " + h + " 0 0 cm\n/Im0 Do\nQ\n";
+        addObj(3, Array.of("<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 " + w + " " + h + "] /Contents 5 0 R >>"));
+        addObj(4, Array.of("<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegBytes.length + " >>\nstream\n", jpegBytes, "\nendstream"));
+        var content = "q\n" + w + " 0 0 " + h + " 0 0 cm\n/Im0 Do\nQ\n";
         addObj(5, Array.of("<< /Length " + content.length + " >>\nstream\n" + content + "endstream"));
 
-        const xrefPos = pos;
+        var xrefPos = pos;
         pushStr("xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n");
+        for (var i = 0; i < offsets.length; i++) {
+          var padded = String(offsets.at(i)).padStart(10, "0");
+          pushStr(padded + " 00000 n \n");
+        }

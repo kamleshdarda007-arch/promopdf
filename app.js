@@ -1,8 +1,8 @@
 var T = {
-  sunset: ["#1f1135", "#7c2d12", "#f59e0b", "#fb923c", "#fff7ed", "#fed7aa"],
-  midnight: ["#090d16", "#172554", "#1e293b", "#facc15", "#f8fafc", "#cbd5e1"],
-  mint: ["#052e2b", "#0f766e", "#34d399", "#5eead4", "#f0fdfa", "#ccfbf1"],
-  indigo: ["#0f172a", "#312e81", "#6366f1", "#a5b4fc", "#eef2ff", "#c7d2fe"]
+  sunset: { a: "#1f1135", b: "#7c2d12", c: "#f59e0b", ac: "#fb923c", tx: "#fff7ed", mu: "#fed7aa" },
+  midnight: { a: "#090d16", b: "#172554", c: "#1e293b", ac: "#facc15", tx: "#f8fafc", mu: "#cbd5e1" },
+  mint: { a: "#052e2b", b: "#0f766e", c: "#34d399", ac: "#5eead4", tx: "#f0fdfa", mu: "#ccfbf1" },
+  indigo: { a: "#0f172a", b: "#312e81", c: "#6366f1", ac: "#a5b4fc", tx: "#eef2ff", mu: "#c7d2fe" }
 };
 
 var PRESETS = {
@@ -60,11 +60,11 @@ var COPY = {
     defaultCta: "Order Now - Special Launch Pricing Available",
     useFallback: function (t) { return "Everyday practical use of " + t; },
     linesFallback: function (u) {
-      return [
+      return Array.of(
         "Built for dependable results in " + u.toLowerCase() + ".",
         "Clear layout showing real-world product usability.",
         "Special promotional pricing available now."
-      ];
+      );
     },
     voiceReady: "Voice control ready in English.",
     pickFirst: "Select at least one product image first."
@@ -83,11 +83,11 @@ var COPY = {
     defaultCta: "अभी ऑर्डर करें • विशेष लॉन्च कीमत उपलब्ध",
     useFallback: function (t) { return t + " का आसान और भरोसेमंद दैनिक उपयोग"; },
     linesFallback: function (u) {
-      return [
+      return Array.of(
         u + " के लिए टिकाऊ और तेज़ प्रदर्शन।",
         "असली उपयोग को साफ़ दिखाने वाला आकर्षक डिज़ाइन।",
         "विशेष प्रमोशनल कीमत पर अभी उपलब्ध।"
-      ];
+      );
     },
     voiceReady: "हिन्दी वॉइस कंट्रोल चालू है।",
     pickFirst: "कृपया पहले कम से कम एक प्रोडक्ट फोटो चुनें।"
@@ -106,11 +106,11 @@ var COPY = {
     defaultCta: "आजच ऑर्डर करा • खास लॉन्च किंमत उपलब्ध",
     useFallback: function (t) { return t + " चा सोपा आणि विश्वासार्ह दैनंदिन वापर"; },
     linesFallback: function (u) {
-      return [
+      return Array.of(
         u + " साठी मजबूत आणि जलद कामगिरी.",
         "खरा वापर स्पष्ट दाखवणारी आकर्षक मांडणी.",
         "खास प्रमोशनल दरात आजच उपलब्ध."
-      ];
+      );
     },
     voiceReady: "मराठी व्हॉइस कंट्रोल सुरू झाले आहे.",
     pickFirst: "कृपया आधी किमान एक प्रॉडक्ट फोटो निवडा."
@@ -121,8 +121,15 @@ function byId(id) {
   return document.getElementById(id);
 }
 
+function getProp(obj, key, fallback) {
+  if (obj && Object.prototype.hasOwnProperty.call(obj, key)) {
+    return Reflect.get(obj, key);
+  }
+  return fallback;
+}
+
 var enc = new TextEncoder();
-var pdfs = [];
+var pdfs = new Array();
 var activePreset = null;
 
 function curLang() {
@@ -131,6 +138,7 @@ function curLang() {
 
 function st(msg, isErr) {
   var el = byId("status");
+  if (!el) return;
   el.style.color = isErr ? "#f87171" : "#38bdf8";
   el.textContent = msg;
 }
@@ -145,16 +153,16 @@ function speak(text) {
   } catch (e) {}
 }
 
-window.onerror = function (msg) {
-  st("Error: " + msg, true);
-};
+window.addEventListener("error", function (ev) {
+  st("Error: " + (ev.message || "Script error"), true);
+});
 
 function applyPreset(key) {
-  var entry = PRESETS[key];
+  var entry = getProp(PRESETS, key, null);
   if (!entry) return;
   activePreset = key;
   var lang = curLang();
-  var q = entry[lang] || entry["en-IN"];
+  var q = getProp(entry, lang, getProp(entry, "en-IN", ""));
   byId("offerQuote").value = q;
   st("Preset applied: " + q, false);
   speak(q);
@@ -172,13 +180,14 @@ function rr(c, x, y, w, h, r) {
 
 function wrap(c, text, maxW, maxLines) {
   var words = text.split(/\s+/).filter(Boolean);
-  var out = [];
+  var out = new Array();
   var line = "";
   for (var i = 0; i < words.length; i++) {
-    var test = line ? line + " " + words[i] : words[i];
+    var w = words.at(i);
+    var test = line ? line + " " + w : w;
     if (c.measureText(test).width > maxW && line) {
       out.push(line);
-      line = words[i];
+      line = w;
     } else {
       line = test;
     }
@@ -201,8 +210,8 @@ function dl(blob, name) {
 }
 
 function pdfFromJpg(jb, w, h) {
-  var ps = [];
-  var offsets = [];
+  var ps = new Array();
+  var offsets = new Array();
   var pos = 0;
   function pb(u) {
     ps.push(u);
@@ -215,22 +224,23 @@ function pdfFromJpg(jb, w, h) {
     offsets.push(pos);
     psr(n + " 0 obj\n");
     for (var i = 0; i < arr.length; i++) {
-      if (typeof arr[i] === "string") psr(arr[i]);
-      else pb(arr[i]);
+      var item = arr.at(i);
+      if (typeof item === "string") psr(item);
+      else pb(item);
     }
     psr("\nendobj\n");
   }
   psr("%PDF-1.4\n");
-  ob(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
-  ob(2, ["<< /Type /Pages /Kids [3 0 R] /Count 1 >>"]);
-  ob(3, ["<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 " + w + " " + h + "] /Contents 5 0 R >>"]);
-  ob(4, ["<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jb.length + " >>\nstream\n", jb, "\nendstream"]);
+  ob(1, Array.of("<< /Type /Catalog /Pages 2 0 R >>"));
+  ob(2, Array.of("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  ob(3, Array.of("<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> /MediaBox [0 0 " + w + " " + h + "] /Contents 5 0 R >>"));
+  ob(4, Array.of("<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jb.length + " >>\nstream\n", jb, "\nendstream"));
   var ct = "q\n" + w + " 0 0 " + h + " 0 0 cm\n/Im0 Do\nQ\n";
-  ob(5, ["<< /Length " + ct.length + " >>\nstream\n" + ct + "endstream"]);
+  ob(5, Array.of("<< /Length " + ct.length + " >>\nstream\n" + ct + "endstream"));
   var xr = pos;
   psr("xref\n0 6\n0000000000 65535 f \n");
   for (var j = 0; j < offsets.length; j++) {
-    psr(String(offsets[j]).padStart(10, "0") + " 00000 n \n");
+    psr(String(offsets.at(j)).padStart(10, "0") + " 00000 n \n");
   }
   psr("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF");
   return new Blob(ps, { type: "application/pdf" });
@@ -244,12 +254,15 @@ document.querySelectorAll("[data-preset]").forEach(function (btn) {
 
 byId("lang").onchange = function () {
   var lang = curLang();
-  var pack = COPY[lang] || COPY["en-IN"];
+  var pack = getProp(COPY, lang, getProp(COPY, "en-IN", null));
   byId("badge").placeholder = pack.defaultBadge;
   byId("offerQuote").placeholder = pack.defaultQuote;
   byId("cta").placeholder = pack.defaultCta;
-  if (activePreset && PRESETS[activePreset]) {
-    byId("offerQuote").value = PRESETS[activePreset][lang] || PRESETS[activePreset]["en-IN"];
+  if (activePreset) {
+    var entry = getProp(PRESETS, activePreset, null);
+    if (entry) {
+      byId("offerQuote").value = getProp(entry, lang, getProp(entry, "en-IN", ""));
+    }
   }
   if (recog) recog.lang = lang;
   st("Language set to " + lang + ".", false);
@@ -261,16 +274,17 @@ byId("quoteSize").oninput = function () {
 };
 
 function buildSpecText(pack, lang) {
-  var parts = [];
+  var parts = new Array();
   var len = byId("dimL").value.trim();
   var brd = byId("dimB").value.trim();
   var hgt = byId("dimH").value.trim();
   var vol = byId("volMl").value.trim();
   var wt = byId("weightVal").value.trim();
   var wtUnitKey = byId("weightUnit").value || "g";
-  var wtUnit = (WEIGHT_LABELS[wtUnitKey] && WEIGHT_LABELS[wtUnitKey][lang]) || wtUnitKey;
+  var wtMap = getProp(WEIGHT_LABELS, wtUnitKey, null);
+  var wtUnit = wtMap ? getProp(wtMap, lang, wtUnitKey) : wtUnitKey;
 
-  var dims = [];
+  var dims = new Array();
   if (len) dims.push("L " + len + '"');
   if (brd) dims.push("B " + brd + '"');
   if (hgt) dims.push("H " + hgt + '"');
@@ -288,32 +302,17 @@ function buildSpecText(pack, lang) {
 
 byId("genBtn").onclick = async function () {
   var lang = curLang();
-  var pack = COPY[lang] || COPY["en-IN"];
+  var pack = getProp(COPY, lang, getProp(COPY, "en-IN", null));
   var input = byId("files");
-  var fs = input.files ? Array.from(input.files) : [];
+  var fs = input.files ? Array.from(input.files) : new Array();
   if (!fs.length) {
     st(pack.pickFirst, true);
     speak(pack.pickFirst);
     return;
   }
   byId("output").textContent = "";
-  pdfs = [];
+  pdfs = new Array();
   st("Generating " + fs.length + " Full HD file(s)...", false);
 
   if (document.fonts && document.fonts.ready) {
     try {
-      await document.fonts.ready;
-    } catch (e) {}
-  }
-
-  var th = T[byId("theme").value] || T.sunset;
-  var bg = byId("badge").value.trim() || pack.defaultBadge;
-  var pr = byId("purpose").value.trim();
-  var mk = byId("promo").value.trim();
-  var qt = byId("offerQuote").value.trim() || pack.defaultQuote;
-  var qFont = byId("quoteFont").value || "'Noto Sans Devanagari', sans-serif";
-  var qSize = parseInt(byId("quoteSize").value, 10) || 40;
-  var mrp = byId("mrpPrice").value.trim();
-  var offer = byId("offerPrice").value.trim();
-  var qty = byId("qtyVal").value.trim();
-  var unitKey = byId("qtyUnit").value || "pcs";

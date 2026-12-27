@@ -1,5 +1,133 @@
-<input id="weightVal" type="number" placeholder="500">
-<select id="weightUnit"><option>g</option><option>kg</option></select>
-<input id="shopName" type="text" placeholder="Shop Name">
-<input id="waNumber" type="tel" placeholder="+91 98XXXXXXXX">
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromoPDF HD</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:#0b1120;color:#f8fafc}
+.wrap{max-width:680px;margin:0 auto}
+.panel,.card{background:#131c31;border:1px solid #26334d;border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.82rem;color:#94a3b8;margin:10px 0 4px;font-weight:600}
+input,textarea,select{width:100%;background:#0b1120;color:#f8fafc;border:1px solid #26334d;border-radius:10px;padding:10px;font-size:.95rem;font-family:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{width:auto;margin:0;padding:8px 11px;font-size:.8rem;border-radius:999px;background:#1e293b;color:#fde047;border:1px solid #475569;font-weight:700;cursor:pointer}
+button{width:100%;border:0;border-radius:12px;padding:13px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:10px}
+.pri{background:#f97316;color:#0b1120}
+.sec{background:#1e293b;color:#f8fafc;border:1px solid #334155}
+.mic{background:#0284c7;color:#f8fafc}
+.card img{width:100%;height:auto;border-radius:8px;display:block}
+#status{font-size:.9rem;color:#38bdf8;margin-top:10px;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>PromoPDF HD</h1>
+<div class="panel">
+<div class="row">
+<div>
+<label for="lang">Language (Text &amp; Voice)</label>
+<select id="lang">
+<option value="en-IN">English (India)</option>
+<option value="hi-IN">हिन्दी (Hindi)</option>
+<option value="mr-IN">मराठी (Marathi)</option>
+</select>
+</div>
+<div>
+<label for="quoteFont">Offer Quote Font</label>
+<select id="quoteFont">
+<option value="'Baloo 2', 'Noto Sans Devanagari', sans-serif">Baloo 2 Bold (Impact)</option>
+<option value="'Noto Sans Devanagari', sans-serif">Noto Sans Devanagari (Clean)</option>
+<option value="'Poppins', 'Noto Sans Devanagari', sans-serif">Poppins ExtraBold (Modern)</option>
+<option value="'Tiro Devanagari Marathi', serif">Tiro Devanagari Marathi (Classic)</option>
+</select>
+</div>
+</div>
+<button id="voiceBtn" type="button" class="mic">Start Voice Control (Mic Off)</button>
+<label for="files">1. Select 1 or Multiple Product Images</label>
+<input id="files" type="file" accept="image/*" multiple>
+<div class="row">
+<div>
+<label for="theme">2. Background</label>
+<select id="theme">
+<option value="sunset">Warm Sunset</option>
+<option value="midnight">Midnight Gold</option>
+<option value="mint">Fresh Mint</option>
+<option value="indigo">Royal Indigo</option>
+</select>
+</div>
+<div>
+<label for="badge">3. Usage Badge</label>
+<input id="badge" type="text" placeholder="IN-USE SHOWCASE">
+</div>
+</div>
+<label>4. One-Tap Occasion Offer Presets (Also by Voice)</label>
+<div class="presets">
+<button type="button" class="chip" data-preset="sankranti">Makar Sankranti</button>
+<button type="button" class="chip" data-preset="wedding">Wedding Season</button>
+<button type="button" class="chip" data-preset="ganpati">Ganpati Decor</button>
+<button type="button" class="chip" data-preset="diwali">Diwali</button>
+<button type="button" class="chip" data-preset="clearance">Stock Clearance</button>
+</div>
+<label for="offerQuote">Special Promotional Offer Quote (Spotlight Banner)</label>
+<input id="offerQuote" type="text" placeholder="FLAT 20% OFF • LIMITED PERIOD OFFER">
+<label for="quoteSize">Offer Quote Font Size: <span id="quoteSizeVal">40px</span></label>
+<input id="quoteSize" type="range" min="30" max="52" value="40">
+<label>5. Price &amp; Quantity</label>
+<div class="row4">
+<div><label for="mrpPrice">MRP (₹)</label><input id="mrpPrice" type="number" step="any" placeholder="999"></div>
+<div><label for="offerPrice">Offer (₹)</label><input id="offerPrice" type="number" step="any" placeholder="749"></div>
+<div><label for="qtyVal">Qty</label><input id="qtyVal" type="number" step="any" placeholder="1"></div>
+<div>
+<label for="qtyUnit">Unit</label>
+<select id="qtyUnit">
+<option value="pcs">pcs</option>
+<option value="box">box</option>
+<option value="dozen">dozen</option>
+<option value="set">set</option>
+</select>
+</div>
+</div>
+<label>6. Product Size (Inches) &amp; Volume (ml)</label>
+<div class="row4">
+<div><label for="dimL">Length (in)</label><input id="dimL" type="number" step="any" placeholder="8"></div>
+<div><label for="dimB">Breadth (in)</label><input id="dimB" type="number" step="any" placeholder="6"></div>
+<div><label for="dimH">Height (in)</label><input id="dimH" type="number" step="any" placeholder="4"></div>
+<div><label for="volMl">Volume (ml)</label><input id="volMl" type="number" step="any" placeholder="500"></div>
+</div>
+<label>7. Weight, Shop Name &amp; WhatsApp Number</label>
+<div class="row">
+<div><label for="weightVal">Weight</label><input id="weightVal" type="number" step="any" placeholder="500"></div>
+<div>
+<label for="weightUnit">Weight Unit</label>
+<select id="weightUnit">
+<option value="g">g</option>
+<option value="kg">kg</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div><label for="shopName">Shop Name</label><input id="shopName" type="text" placeholder="Your Shop Name"></div>
+<div><label for="waNumber">WhatsApp Number</label><input id="waNumber" type="tel" placeholder="+91 98XXXXXXXX"></div>
+</div>
+<label for="purpose">8. Assigned Purpose (How Customers Use It)</label>
+<input id="purpose" type="text" placeholder="e.g., Daily kitchen blending / दैनंदिन वापर">
+<label for="promo">9. Marketing Lines (one per line, optional)</label>
+<textarea id="promo" rows="3" placeholder="English, हिन्दी, or मराठी lines..."></textarea>
+<label for="cta">10. Bottom Offer Strip</label>
+<input id="cta" type="text" placeholder="Order Now - Special Launch Pricing Available">
+<button id="genBtn" type="button" class="pri">Generate Full HD Images &amp; PDFs</button>
+<button id="allBtn" type="button" class="sec" hidden>Download All Individual PDFs</button>
+<div id="status">Loading script...</div>
+</div>
+<div id="output"></div>
+</div>
 <script src="app.js?v=11"></script>
+</body>
+</html>

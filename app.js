@@ -5,10 +5,50 @@ var T = {
   indigo: ["#0f172a", "#312e81", "#6366f1", "#a5b4fc", "#eef2ff", "#c7d2fe"]
 };
 
+var PRESETS = {
+  sankranti: {
+    "en-IN": "MAKAR SANKRANTI SPECIAL • TIL-GUL FESTIVE OFFER",
+    "hi-IN": "मकर संक्रांति स्पेशल • तिल-गुड़ त्योहार विशेष छूट",
+    "mr-IN": "मकर संक्रांती स्पेशल • तिळगूळ सण खास सवलत"
+  },
+  wedding: {
+    "en-IN": "WEDDING SEASON SPECIAL • GRAND GIFTING & BULK DEALS",
+    "hi-IN": "शादी सीज़न स्पेशल • गिफ्टिंग व थोक खरीद पर खास छूट",
+    "mr-IN": "लग्नसराई स्पेशल • आहेर व घाऊक खरेदीवर खास ऑफर"
+  },
+  ganpati: {
+    "en-IN": "GANPATI DECORATION SPECIAL • FESTIVE HOME COLLECTION",
+    "hi-IN": "गणपति सजावट स्पेशल • उत्सव होम डेकोर ऑफर",
+    "mr-IN": "गणपती सजावट स्पेशल • उत्सव मखर व डेकोरेशन ऑफर"
+  },
+  diwali: {
+    "en-IN": "DIWALI DHAMAKA OFFER • LIGHT UP YOUR CELEBRATION",
+    "hi-IN": "दीपावली धमाका ऑफर • त्योहार की चमकदार बचत",
+    "mr-IN": "दिवाळी धमाका ऑफर • सणासुदीची खास मोठी बचत"
+  },
+  clearance: {
+    "en-IN": "STOCK CLEARANCE SALE • HURRY, LIMITED UNITS LEFT",
+    "hi-IN": "स्टॉक क्लीयरेंस सेल • सीमित स्टॉक, भारी छूट",
+    "mr-IN": "स्टॉक क्लिअरन्स सेल • मर्यादित साठा, मोठी सवलत"
+  }
+};
+
+var UNIT_LABELS = {
+  pcs: { "en-IN": "pcs", "hi-IN": "पीस", "mr-IN": "नग" },
+  box: { "en-IN": "box", "hi-IN": "बॉक्स", "mr-IN": "बॉक्स" },
+  dozen: { "en-IN": "dozen", "hi-IN": "दर्जन", "mr-IN": "डझन" },
+  set: { "en-IN": "set", "hi-IN": "सेट", "mr-IN": "सेट" }
+};
+
 var COPY = {
   "en-IN": {
     how: "HOW IT WORKS IN ACTION",
     designed: "Designed for: ",
+    mrpLabel: "MRP",
+    offerLabel: "OFFER",
+    packLabel: "QTY",
+    sizeLabel: "Size",
+    volLabel: "Vol",
     defaultBadge: "IN-USE SHOWCASE",
     defaultQuote: "FLAT 20% OFF • LIMITED PERIOD OFFER",
     defaultCta: "Order Now - Special Launch Pricing Available",
@@ -26,6 +66,11 @@ var COPY = {
   "hi-IN": {
     how: "रोज़मर्रा के उपयोग में कैसे काम करता है",
     designed: "उपयोग: ",
+    mrpLabel: "एमआरपी",
+    offerLabel: "ऑफर कीमत",
+    packLabel: "मात्रा",
+    sizeLabel: "साइज़",
+    volLabel: "मात्रा",
     defaultBadge: "प्रत्यक्ष उपयोग",
     defaultQuote: "सीमित समय ऑफर • 20% तक की विशेष छूट",
     defaultCta: "अभी ऑर्डर करें • विशेष लॉन्च कीमत उपलब्ध",
@@ -43,6 +88,11 @@ var COPY = {
   "mr-IN": {
     how: "प्रत्यक्ष वापरात कसे उपयुक्त ठरते",
     designed: "वापर: ",
+    mrpLabel: "एमआरपी",
+    offerLabel: "ऑफर दर",
+    packLabel: "प्रमाण",
+    sizeLabel: "आकार",
+    volLabel: "क्षमता",
     defaultBadge: "प्रत्यक्ष वापर",
     defaultQuote: "मर्यादित कालावधी ऑफर • २०% पर्यंत खास सवलत",
     defaultCta: "आजच ऑर्डर करा • खास लॉन्च किंमत उपलब्ध",
@@ -65,6 +115,7 @@ function byId(id) {
 
 var enc = new TextEncoder();
 var pdfs = [];
+var activePreset = null;
 
 function curLang() {
   return byId("lang").value || "en-IN";
@@ -89,6 +140,17 @@ function speak(text) {
 window.onerror = function (msg) {
   st("Error: " + msg, true);
 };
+
+function applyPreset(key) {
+  var entry = PRESETS[key];
+  if (!entry) return;
+  activePreset = key;
+  var lang = curLang();
+  var q = entry[lang] || entry["en-IN"];
+  byId("offerQuote").value = q;
+  st("Preset applied: " + q, false);
+  speak(q);
+}
 
 function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -166,12 +228,21 @@ function pdfFromJpg(jb, w, h) {
   return new Blob(ps, { type: "application/pdf" });
 }
 
+document.querySelectorAll("[data-preset]").forEach(function (btn) {
+  btn.onclick = function () {
+    applyPreset(btn.getAttribute("data-preset"));
+  };
+});
+
 byId("lang").onchange = function () {
   var lang = curLang();
   var pack = COPY[lang] || COPY["en-IN"];
   byId("badge").placeholder = pack.defaultBadge;
   byId("offerQuote").placeholder = pack.defaultQuote;
   byId("cta").placeholder = pack.defaultCta;
+  if (activePreset && PRESETS[activePreset]) {
+    byId("offerQuote").value = PRESETS[activePreset][lang] || PRESETS[activePreset]["en-IN"];
+  }
   if (recog) recog.lang = lang;
   st("Language set to " + lang + ".", false);
   speak(pack.voiceReady);
@@ -180,6 +251,25 @@ byId("lang").onchange = function () {
 byId("quoteSize").oninput = function () {
   byId("quoteSizeVal").textContent = byId("quoteSize").value + "px";
 };
+
+function buildSpecText(pack, lang) {
+  var parts = [];
+  var len = byId("dimL").value.trim();
+  var brd = byId("dimB").value.trim();
+  var hgt = byId("dimH").value.trim();
+  var vol = byId("volMl").value.trim();
+  var dims = [];
+  if (len) dims.push("L " + len + '"');
+  if (brd) dims.push("B " + brd + '"');
+  if (hgt) dims.push("H " + hgt + '"');
+  if (dims.length) {
+    parts.push(pack.sizeLabel + ": " + dims.join(" x "));
+  }
+  if (vol) {
+    parts.push(pack.volLabel + ": " + vol + " ml");
+  }
+  return parts.join("   |   ");
+}
 
 byId("genBtn").onclick = async function () {
   var lang = curLang();
@@ -208,6 +298,12 @@ byId("genBtn").onclick = async function () {
   var qt = byId("offerQuote").value.trim() || pack.defaultQuote;
   var qFont = byId("quoteFont").value || "'Noto Sans Devanagari', sans-serif";
   var qSize = parseInt(byId("quoteSize").value, 10) || 40;
+  var mrp = byId("mrpPrice").value.trim();
+  var offer = byId("offerPrice").value.trim();
+  var qty = byId("qtyVal").value.trim();
+  var unitKey = byId("qtyUnit").value || "pcs";
+  var unitText = (UNIT_LABELS[unitKey] && UNIT_LABELS[unitKey][lang]) || unitKey;
+  var specText = buildSpecText(pack, lang);
   var ct = byId("cta").value.trim() || pack.defaultCta;
   var bodyFont = "'Noto Sans Devanagari', system-ui, sans-serif";
 
@@ -216,107 +312,3 @@ byId("genBtn").onclick = async function () {
       var f = fs[i];
       var ttl = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Featured Product";
       var use = pr || pack.useFallback(ttl);
-      var lines = mk ? mk.split(/\n+/).filter(Boolean) : pack.linesFallback(use);
-
-      var im = await new Promise(function (res, rej) {
-        var r = new FileReader();
-        r.onload = function () {
-          var m = new Image();
-          m.onload = function () { res(m); };
-          m.onerror = function () { rej(new Error("Use JPG or PNG image")); };
-          m.src = r.result;
-        };
-        r.readAsDataURL(f);
-      });
-
-      var cv = document.createElement("canvas");
-      cv.width = 1920;
-      cv.height = 1080;
-      var c = cv.getContext("2d");
-      var g = c.createLinearGradient(0, 0, 1920, 1080);
-      g.addColorStop(0, th[0]);
-      g.addColorStop(0.6, th[1]);
-      g.addColorStop(1, th[2]);
-      c.fillStyle = g;
-      c.fillRect(0, 0, 1920, 1080);
-
-      // Left copy card
-      c.fillStyle = "rgba(11,17,32,0.78)";
-      rr(c, 88, 92, 760, 896, 36);
-      c.fill();
-
-      c.fillStyle = th[3];
-      rr(c, 140, 144, 380, 52, 26);
-      c.fill();
-      c.fillStyle = "#0b1120";
-      c.font = "800 22px " + bodyFont;
-      c.fillText(bg.slice(0, 26), 168, 178);
-
-      c.fillStyle = th[4];
-      c.font = "800 54px " + bodyFont;
-      var y = 278;
-      wrap(c, ttl, 650, 2).forEach(function (l) {
-        c.fillText(l, 140, y);
-        y += 66;
-      });
-
-      y += 10;
-      c.fillStyle = th[3];
-      c.font = "700 24px " + bodyFont;
-      c.fillText(pack.how, 140, y);
-      y += 40;
-
-      c.fillStyle = th[5];
-      c.font = "500 29px " + bodyFont;
-      wrap(c, use, 650, 2).forEach(function (l) {
-        c.fillText(l, 140, y);
-        y += 42;
-      });
-
-      y += 22;
-      c.fillStyle = th[4];
-      c.font = "500 28px " + bodyFont;
-      lines.slice(0, 3).forEach(function (b) {
-        wrap(c, "• " + b, 645, 2).forEach(function (l) {
-          y += 42;
-          c.fillText(l, 140, y);
-        });
-        y += 8;
-      });
-
-      c.fillStyle = th[3];
-      rr(c, 140, 872, 650, 68, 18);
-      c.fill();
-      c.fillStyle = "#0b1120";
-      c.font = "800 25px " + bodyFont;
-      c.fillText(ct.slice(0, 44), 170, 915);
-
-      // Dedicated bold Offer Quote Spotlight banner above product stage
-      var spotGrad = c.createLinearGradient(918, 92, 1824, 224);
-      spotGrad.addColorStop(0, th[3]);
-      spotGrad.addColorStop(1, "#fde047");
-      c.fillStyle = spotGrad;
-      rr(c, 918, 92, 906, 132, 28);
-      c.fill();
-      c.lineWidth = 4;
-      c.strokeStyle = "#ffffff";
-      c.stroke();
-
-      c.fillStyle = "#0b1120";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.font = "800 " + qSize + "px " + qFont;
-      var qLines = wrap(c, qt, 840, 2);
-      var qStep = Math.round(qSize * 1.18);
-      var qStartY = 158 - ((qLines.length - 1) * qStep) / 2;
-      qLines.forEach(function (ql, idx) {
-        c.fillText(ql, 918 + 453, qStartY + idx * qStep);
-      });
-      c.textAlign = "left";
-      c.textBaseline = "alphabetic";
-
-      // Product showcase stage
-      c.fillStyle = "#ffffff";
-      rr(c, 918, 248, 906, 740, 38);
-      c.fill();
-      var sc = Math.min(802 / im.width, 594 / im.height);

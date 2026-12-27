@@ -40,6 +40,11 @@ var UNIT_LABELS = {
   set: { "en-IN": "set", "hi-IN": "सेट", "mr-IN": "सेट" }
 };
 
+var WEIGHT_LABELS = {
+  g: { "en-IN": "g", "hi-IN": "ग्राम", "mr-IN": "ग्रॅम" },
+  kg: { "en-IN": "kg", "hi-IN": "किलो", "mr-IN": "किलो" }
+};
+
 var COPY = {
   "en-IN": {
     how: "HOW IT WORKS IN ACTION",
@@ -49,6 +54,7 @@ var COPY = {
     packLabel: "QTY",
     sizeLabel: "Size",
     volLabel: "Vol",
+    wtLabel: "Wt",
     defaultBadge: "IN-USE SHOWCASE",
     defaultQuote: "FLAT 20% OFF • LIMITED PERIOD OFFER",
     defaultCta: "Order Now - Special Launch Pricing Available",
@@ -71,6 +77,7 @@ var COPY = {
     packLabel: "मात्रा",
     sizeLabel: "साइज़",
     volLabel: "मात्रा",
+    wtLabel: "वजन",
     defaultBadge: "प्रत्यक्ष उपयोग",
     defaultQuote: "सीमित समय ऑफर • 20% तक की विशेष छूट",
     defaultCta: "अभी ऑर्डर करें • विशेष लॉन्च कीमत उपलब्ध",
@@ -93,6 +100,7 @@ var COPY = {
     packLabel: "प्रमाण",
     sizeLabel: "आकार",
     volLabel: "क्षमता",
+    wtLabel: "वजन",
     defaultBadge: "प्रत्यक्ष वापर",
     defaultQuote: "मर्यादित कालावधी ऑफर • २०% पर्यंत खास सवलत",
     defaultCta: "आजच ऑर्डर करा • खास लॉन्च किंमत उपलब्ध",
@@ -258,6 +266,10 @@ function buildSpecText(pack, lang) {
   var brd = byId("dimB").value.trim();
   var hgt = byId("dimH").value.trim();
   var vol = byId("volMl").value.trim();
+  var wt = byId("weightVal").value.trim();
+  var wtUnitKey = byId("weightUnit").value || "g";
+  var wtUnit = (WEIGHT_LABELS[wtUnitKey] && WEIGHT_LABELS[wtUnitKey][lang]) || wtUnitKey;
+
   var dims = [];
   if (len) dims.push("L " + len + '"');
   if (brd) dims.push("B " + brd + '"');
@@ -268,7 +280,10 @@ function buildSpecText(pack, lang) {
   if (vol) {
     parts.push(pack.volLabel + ": " + vol + " ml");
   }
-  return parts.join("   |   ");
+  if (wt) {
+    parts.push(pack.wtLabel + ": " + wt + " " + wtUnit);
+  }
+  return parts.join("  |  ");
 }
 
 byId("genBtn").onclick = async function () {
@@ -302,13 +317,3 @@ byId("genBtn").onclick = async function () {
   var offer = byId("offerPrice").value.trim();
   var qty = byId("qtyVal").value.trim();
   var unitKey = byId("qtyUnit").value || "pcs";
-  var unitText = (UNIT_LABELS[unitKey] && UNIT_LABELS[unitKey][lang]) || unitKey;
-  var specText = buildSpecText(pack, lang);
-  var ct = byId("cta").value.trim() || pack.defaultCta;
-  var bodyFont = "'Noto Sans Devanagari', system-ui, sans-serif";
-
-  try {
-    for (var i = 0; i < fs.length; i++) {
-      var f = fs[i];
-      var ttl = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Featured Product";
-      var use = pr || pack.useFallback(ttl);

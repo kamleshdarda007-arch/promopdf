@@ -16,6 +16,9 @@ body{margin:0;padding:16px;font-family:'Noto Sans Devanagari',system-ui,sans-ser
 label{display:block;font-size:.82rem;color:#94a3b8;margin:10px 0 4px;font-weight:600}
 input,textarea,select{width:100%;background:#0b1120;color:#f8fafc;border:1px solid #26334d;border-radius:10px;padding:10px;font-size:.95rem;font-family:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{width:auto;margin:0;padding:8px 11px;font-size:.8rem;border-radius:999px;background:#1e293b;color:#fde047;border:1px solid #475569;font-weight:700;cursor:pointer}
 button{width:100%;border:0;border-radius:12px;padding:13px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:10px}
 .pri{background:#f97316;color:#0b1120}
 .sec{background:#1e293b;color:#f8fafc;border:1px solid #334155}
@@ -54,15 +57,37 @@ button{width:100%;border:0;border-radius:12px;padding:13px;font-size:.95rem;font
 <div><label>2. Background</label><select id="theme"><option value="sunset">Warm Sunset</option><option value="midnight">Midnight Gold</option><option value="mint">Fresh Mint</option><option value="indigo">Royal Indigo</option></select></div>
 <div><label>3. Usage Badge</label><input id="badge" placeholder="IN-USE SHOWCASE"></div>
 </div>
-<label>4. Special Promotional Offer Quote (Spotlight Banner)</label>
+<label>4. One-Tap Occasion Offer Presets (Also by Voice)</label>
+<div class="presets">
+<button type="button" class="chip" data-preset="sankranti">Makar Sankranti</button>
+<button type="button" class="chip" data-preset="wedding">Wedding Season</button>
+<button type="button" class="chip" data-preset="ganpati">Ganpati Decor</button>
+<button type="button" class="chip" data-preset="diwali">Diwali</button>
+<button type="button" class="chip" data-preset="clearance">Stock Clearance</button>
+</div>
+<label>Special Promotional Offer Quote (Spotlight Banner)</label>
 <input id="offerQuote" placeholder="FLAT 20% OFF • LIMITED PERIOD OFFER">
 <label>Offer Quote Font Size: <span id="quoteSizeVal">40px</span></label>
 <input id="quoteSize" type="range" min="30" max="52" value="40">
-<label>5. Assigned Purpose (How Customers Use It)</label>
+<label>5. Price &amp; Quantity</label>
+<div class="row4">
+<div><label for="mrpPrice">MRP (₹)</label><input id="mrpPrice" type="number" step="any" placeholder="999"></div>
+<div><label for="offerPrice">Offer (₹)</label><input id="offerPrice" type="number" step="any" placeholder="749"></div>
+<div><label for="qtyVal">Qty</label><input id="qtyVal" type="number" step="any" placeholder="1"></div>
+<div><label for="qtyUnit">Unit</label><select id="qtyUnit"><option value="pcs">pcs</option><option value="box">box</option><option value="dozen">dozen</option><option value="set">set</option></select></div>
+</div>
+<label>6. Product Size (Inches) &amp; Volume (ml)</label>
+<div class="row4">
+<div><label for="dimL">Length (in)</label><input id="dimL" type="number" step="any" placeholder="8"></div>
+<div><label for="dimB">Breadth (in)</label><input id="dimB" type="number" step="any" placeholder="6"></div>
+<div><label for="dimH">Height (in)</label><input id="dimH" type="number" step="any" placeholder="4"></div>
+<div><label for="volMl">Volume (ml)</label><input id="volMl" type="number" step="any" placeholder="500"></div>
+</div>
+<label>7. Assigned Purpose (How Customers Use It)</label>
 <input id="purpose" placeholder="e.g., Daily kitchen blending / दैनंदिन वापर">
-<label>6. Marketing Lines (one per line, optional)</label>
+<label>8. Marketing Lines (one per line, optional)</label>
 <textarea id="promo" rows="3" placeholder="English, हिन्दी, or मराठी lines..."></textarea>
-<label>7. Bottom Offer Strip</label>
+<label>9. Bottom Offer Strip</label>
 <input id="cta" placeholder="Order Now - Special Launch Pricing Available">
 <button id="genBtn" type="button" class="pri">Generate Full HD Images &amp; PDFs</button>
 <button id="allBtn" type="button" class="sec" hidden>Download All Individual PDFs</button>
@@ -70,6 +95,6 @@ button{width:100%;border:0;border-radius:12px;padding:13px;font-size:.95rem;font
 </div>
 <div id="output"></div>
 </div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

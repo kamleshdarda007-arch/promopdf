@@ -1,3 +1,6 @@
+var DEFAULT_SHOP = "SHIVAM ENTERPRISE";
+var DEFAULT_MOBILE = "9689195873";
+
 var BG = {
   sunset: { a: "#1f1135", b: "#7c2d12", c: "#f59e0b", ac: "#fb923c", tx: "#fff7ed", mu: "#fed7aa" },
   midnight: { a: "#090d16", b: "#172554", c: "#1e293b", ac: "#facc15", tx: "#f8fafc", mu: "#cbd5e1" },
@@ -98,7 +101,6 @@ function st(msg, err) {
   }
 }
 
-// Enforce CAPITAL LETTERS on all text inputs and textareas
 document.querySelectorAll('input[type="text"], input[type="tel"], textarea').forEach(function (el) {
   el.addEventListener("input", function () {
     var p = el.selectionStart;
@@ -107,22 +109,21 @@ document.querySelectorAll('input[type="text"], input[type="tel"], textarea').for
   });
 });
 
-// Lockable default Business Name and Mobile No.
 function loadLocked() {
   var lockShop = localStorage.getItem("pdfhd_lock_shop") !== "0";
   var lockWa = localStorage.getItem("pdfhd_lock_wa") !== "0";
   byId("lockShop").checked = lockShop;
   byId("lockWa").checked = lockWa;
-  var savedShop = localStorage.getItem("pdfhd_shop");
-  var savedWa = localStorage.getItem("pdfhd_wa");
-  if (lockShop && savedShop) byId("shopName").value = up(savedShop);
-  if (lockWa && savedWa) byId("waNumber").value = up(savedWa);
+  var savedShop = localStorage.getItem("pdfhd_shop") || DEFAULT_SHOP;
+  var savedWa = localStorage.getItem("pdfhd_wa") || DEFAULT_MOBILE;
+  byId("shopName").value = up(lockShop ? savedShop : DEFAULT_SHOP);
+  byId("waNumber").value = up(lockWa ? savedWa : DEFAULT_MOBILE);
 }
 function saveLocked() {
   localStorage.setItem("pdfhd_lock_shop", byId("lockShop").checked ? "1" : "0");
   localStorage.setItem("pdfhd_lock_wa", byId("lockWa").checked ? "1" : "0");
-  if (byId("lockShop").checked) localStorage.setItem("pdfhd_shop", up(byId("shopName").value.trim()));
-  if (byId("lockWa").checked) localStorage.setItem("pdfhd_wa", up(byId("waNumber").value.trim()));
+  if (byId("lockShop").checked) localStorage.setItem("pdfhd_shop", up(byId("shopName").value.trim() || DEFAULT_SHOP));
+  if (byId("lockWa").checked) localStorage.setItem("pdfhd_wa", up(byId("waNumber").value.trim() || DEFAULT_MOBILE));
 }
 byId("shopName").addEventListener("change", saveLocked);
 byId("waNumber").addEventListener("change", saveLocked);
@@ -133,17 +134,17 @@ loadLocked();
 function populateVoices() {
   var sel = byId("voiceProfile");
   if (!sel || !window.speechSynthesis) return;
-  var all = window.speechSynthesis.getVoices() || [];
+  var all = window.speechSynthesis.getVoices() || new Array();
   var langPrefix = curLang().slice(0, 2).toLowerCase();
   var matched = all.filter(function (v) { return (v.lang || "").toLowerCase().indexOf(langPrefix) === 0; });
   var list = matched.length ? matched : all;
   sel.textContent = "";
-  var defaults = [
+  var defaults = Array.of(
     { val: "female-1", label: "FEMALE 1 (WARM PROMO)" },
     { val: "female-2", label: "FEMALE 2 (BRIGHT SALES)" },
     { val: "male-1", label: "MALE 1 (DEEP ANNOUNCER)" },
     { val: "male-2", label: "MALE 2 (ENERGETIC HOST)" }
-  ];
+  );
   defaults.forEach(function (d) {
     var opt = document.createElement("option");
     opt.value = d.val;
@@ -169,7 +170,7 @@ function speakPitch(text) {
     var u = new SpeechSynthesisUtterance(text);
     u.lang = curLang();
     var prof = byId("voiceProfile").value || "female-1";
-    var all = window.speechSynthesis.getVoices() || [];
+    var all = window.speechSynthesis.getVoices() || new Array();
     if (prof.indexOf("sys:") === 0) {
       var targetName = prof.split(":").slice(2).join(":");
       var found = all.find(function (v) { return v.name === targetName; });
@@ -202,7 +203,7 @@ function recordVoiceToneMarker(text) {
       osc.connect(gain);
       gain.connect(dest);
       var rec = new MediaRecorder(dest.stream);
-      var chunks = [];
+      var chunks = new Array();
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
         ctx.close();
@@ -252,5 +253,3 @@ function clipShape(c, mode, w, h) {
     var cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 14;
     c.beginPath();
     for (var i = 0; i < 6; i++) {
-      var ang = (Math.PI / 3) * i - Math.PI / 6;
-      var px = cx + r * Math.cos(ang);

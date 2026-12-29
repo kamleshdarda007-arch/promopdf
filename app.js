@@ -1,79 +1,41 @@
 var DEFAULT_SHOP = "SHIVAM ENTERPRISE";
 var DEFAULT_MOBILE = "9689195873";
-var BG = {
-  sunset: { a: "#1f1135", b: "#7c2d12", c: "#f59e0b", ac: "#fb923c", tx: "#fff7ed", mu: "#fed7aa" },
-  midnight: { a: "#090d16", b: "#172554", c: "#1e293b", ac: "#facc15", tx: "#f8fafc", mu: "#cbd5e1" },
-  mint: { a: "#052e2b", b: "#0f766e", c: "#34d399", ac: "#5eead4", tx: "#f0fdfa", mu: "#ccfbf1" },
-  indigo: { a: "#0f172a", b: "#312e81", c: "#6366f1", ac: "#a5b4fc", tx: "#eef2ff", mu: "#c7d2fe" },
-  crimson: { a: "#2a0815", b: "#881337", c: "#fb7185", ac: "#fda4af", tx: "#fff1f2", mu: "#fecdd3" },
-  emerald: { a: "#022c22", b: "#065f46", c: "#d97706", ac: "#fbbf24", tx: "#ecfdf5", mu: "#a7f3d0" },
-  saffron: { a: "#431407", b: "#c2410c", c: "#facc15", ac: "#fde047", tx: "#fff7ed", mu: "#fed7aa" },
-  slate: { a: "#0f172a", b: "#334155", c: "#38bdf8", ac: "#7dd3fc", tx: "#f8fafc", mu: "#bae6fd" }
+var BGS = {
+  sunset: ["#1f1135", "#7c2d12", "#f59e0b", "#fb923c", "#fff7ed", "#fed7aa"],
+  midnight: ["#090d16", "#172554", "#1e293b", "#facc15", "#f8fafc", "#cbd5e1"],
+  mint: ["#052e2b", "#0f766e", "#34d399", "#5eead4", "#f0fdfa", "#ccfbf1"],
+  indigo: ["#0f172a", "#312e81", "#6366f1", "#a5b4fc", "#eef2ff", "#c7d2fe"],
+  crimson: ["#2a0815", "#881337", "#fb7185", "#fda4af", "#fff1f2", "#fecdd3"],
+  emerald: ["#022c22", "#065f46", "#d97706", "#fbbf24", "#ecfdf5", "#a7f3d0"],
+  saffron: ["#431407", "#c2410c", "#facc15", "#fde047", "#fff7ed", "#fed7aa"],
+  slate: ["#0f172a", "#334155", "#38bdf8", "#7dd3fc", "#f8fafc", "#bae6fd"]
 };
-var VOICE_PROFILES = Array.of(
-  { id: "in-f-warm", label: "FEMALE 1 - INDIAN WARM SHOWROOM", gender: "female", pitch: 1.08, rate: 0.94 },
-  { id: "in-f-festive", label: "FEMALE 2 - INDIAN FESTIVE OFFER", gender: "female", pitch: 1.18, rate: 1.02 },
-  { id: "in-f-calm", label: "FEMALE 3 - INDIAN SOFT CATALOG", gender: "female", pitch: 1.03, rate: 0.89 },
-  { id: "in-f-retail", label: "FEMALE 4 - INDIAN FAST RETAIL", gender: "female", pitch: 1.22, rate: 1.08 },
-  { id: "in-m-deep", label: "MALE 1 - INDIAN DEEP ANNOUNCER", gender: "male", pitch: 0.82, rate: 0.92 },
-  { id: "in-m-trade", label: "MALE 2 - INDIAN WHOLESALE HOST", gender: "male", pitch: 0.88, rate: 0.99 },
-  { id: "in-m-calm", label: "MALE 3 - INDIAN TRUSTED GUIDE", gender: "male", pitch: 0.85, rate: 0.90 },
-  { id: "in-m-promo", label: "MALE 4 - INDIAN ENERGETIC SALE", gender: "male", pitch: 0.93, rate: 1.07 }
-);
-var QUOTE_PRESETS = {
-  sankranti: { "en-IN": "MAKAR SANKRANTI SPECIAL - TIL-GUL FESTIVE OFFER", "hi-IN": "मकर संक्रांति स्पेशल - तिल-गुड़ त्योहार विशेष छूट", "mr-IN": "मकर संक्रांती स्पेशल - तिळगूळ सण खास सवलत" },
-  wedding: { "en-IN": "WEDDING SEASON SPECIAL - GRAND GIFTING & BULK DEALS", "hi-IN": "शादी सीज़न स्पेशल - गिफ्टिंग व थोक खरीद पर खास छूट", "mr-IN": "लग्नसराई स्पेशल - आहेर व घाऊक खरेदीवर खास ऑफर" },
-  ganpati: { "en-IN": "GANPATI DECORATION SPECIAL - FESTIVE HOME COLLECTION", "hi-IN": "गणपति सजावट स्पेशल - उत्सव होम डेकोर ऑफर", "mr-IN": "गणपती सजावट स्पेशल - उत्सव मखर व डेकोरेशन ऑफर" },
-  diwali: { "en-IN": "DIWALI DHAMAKA OFFER - LIGHT UP YOUR CELEBRATION", "hi-IN": "दीपावली धमाका ऑफर - त्योहार की चमकदार बचत", "mr-IN": "दिवाळी धमाका ऑफर - सणासुदीची खास मोठी बचत" },
-  clearance: { "en-IN": "STOCK CLEARANCE SALE - HURRY, LIMITED UNITS LEFT", "hi-IN": "स्टॉक क्लीयरेंस सेल - सीमित स्टॉक, भारी छूट", "mr-IN": "स्टॉक क्लिअरन्स सेल - मर्यादित साठा, मोठी सवलत" },
-  combo: { "en-IN": "BUY 2 GET EXTRA 10% OFF - FAMILY VALUE PACK", "hi-IN": "2 की खरीद पर अतिरिक्त 10% छूट - फैमिली पैक", "mr-IN": "२ च्या खरेदीवर जादा १०% सवलत - फॅमिली पॅक" },
-  gudi: { "en-IN": "GUDI PADWA NEW YEAR OFFER - AUSPICIOUS SAVINGS", "hi-IN": "गुड़ी पड़वा नववर्ष ऑफर - शुभ खरीदारी पर बचत", "mr-IN": "गुढीपाडवा नववर्ष ऑफर - शुभ खरेदीवर खास सवलत" },
-  monsoon: { "en-IN": "MONSOON HOME UTILITY SALE - SMART DAILY DEALS", "hi-IN": "मानसून होम यूटिलिटी सेल - रोज़मर्रा के खास ऑफर", "mr-IN": "पावसाळी होम युटिलिटी सेल - दैनंदिन खास दर" }
+var QUOTES = {
+  sankranti: { "en-IN": "MAKAR SANKRANTI SPECIAL - TIL-GUL OFFER", "hi-IN": "मकर संक्रांति स्पेशल - तिल-गुड़ छूट", "mr-IN": "मकर संक्रांती स्पेशल - तिळगूळ खास सवलत" },
+  wedding: { "en-IN": "WEDDING SEASON SPECIAL - GIFTING & BULK DEALS", "hi-IN": "शादी सीज़न स्पेशल - गिफ्टिंग व थोक छूट", "mr-IN": "लग्नसराई स्पेशल - आहेर व घाऊक खास ऑफर" },
+  ganpati: { "en-IN": "GANPATI DECORATION SPECIAL - FESTIVE COLLECTION", "hi-IN": "गणपति सजावट स्पेशल - उत्सव डेकोर ऑफर", "mr-IN": "गणपती सजावट स्पेशल - उत्सव डेकोरेशन ऑफर" },
+  diwali: { "en-IN": "DIWALI DHAMAKA OFFER - FESTIVE SAVINGS", "hi-IN": "दीपावली धमाका ऑफर - त्योहार की भारी बचत", "mr-IN": "दिवाळी धमाका ऑफर - सणासुदीची मोठी बचत" },
+  clearance: { "en-IN": "STOCK CLEARANCE SALE - LIMITED UNITS LEFT", "hi-IN": "स्टॉक क्लीयरेंस सेल - सीमित स्टॉक भारी छूट", "mr-IN": "स्टॉक क्लिअरन्स सेल - मर्यादित साठा मोठी सवलत" },
+  combo: { "en-IN": "BUY 2 GET EXTRA 10% OFF - VALUE PACK", "hi-IN": "2 की खरीद पर अतिरिक्त 10% छूट", "mr-IN": "२ च्या खरेदीवर जादा १०% खास सवलत" }
 };
-var CTA_PRESETS = {
+var CTAS = {
   order: { "en-IN": "ORDER NOW - LIMITED LAUNCH PRICING", "hi-IN": "अभी ऑर्डर करें - सीमित लॉन्च कीमत", "mr-IN": "आजच ऑर्डर करा - मर्यादित लॉन्च दर" },
-  wholesale: { "en-IN": "WHOLESALE & BULK ORDERS WELCOME TODAY", "hi-IN": "थोक एवं बल्क ऑर्डर के लिए आज ही संपर्क करें", "mr-IN": "घाऊक व बल्क ऑर्डरसाठी आजच संपर्क साधा" },
+  wholesale: { "en-IN": "WHOLESALE & BULK ORDERS WELCOME", "hi-IN": "थोक एवं बल्क ऑर्डर के लिए संपर्क करें", "mr-IN": "घाऊक व बल्क ऑर्डरसाठी संपर्क साधा" },
   delivery: { "en-IN": "FAST HOME DELIVERY - BOOK ON WHATSAPP", "hi-IN": "तेज़ होम डिलीवरी - व्हाट्सएप पर बुक करें", "mr-IN": "जलद घरपोच सेवा - व्हॉट्सअॅपवर बुक करा" },
-  visit: { "en-IN": "VISIT OUR SHOWROOM FOR LIVE DEMO", "hi-IN": "लाइव डेमो के लिए हमारे शोरूम पधारें", "mr-IN": "प्रत्यक्ष डेमोसाठी आमच्या शोरूमला भेट द्या" },
-  cod: { "en-IN": "EASY DISPATCH & BULK RATE ENQUIRY OPEN", "hi-IN": "तुरंत डिस्पैच व थोक रेट पूछताछ शुरू", "mr-IN": "त्वरित डिस्पॅच व घाऊक दरासाठी संपर्क करा" },
-  limited: { "en-IN": "OFFER VALID TILL STOCK LASTS - CALL NOW", "hi-IN": "स्टॉक रहने तक ऑफर मान्य - अभी कॉल करें", "mr-IN": "साठा असेपर्यंत ऑफर लागू - आजच कॉल करा" }
+  visit: { "en-IN": "VISIT SHOWROOM FOR LIVE DEMO", "hi-IN": "लाइव डेमो के लिए शोरूम पधारें", "mr-IN": "प्रत्यक्ष डेमोसाठी शोरूमला भेट द्या" }
 };
-var BADGE_PRESETS = {
-  inuse: { "en-IN": "IN-USE SHOWCASE", "hi-IN": "प्रत्यक्ष उपयोग", "mr-IN": "प्रत्यक्ष वापर" },
-  bestseller: { "en-IN": "TOP BESTSELLER", "hi-IN": "सबसे लोकप्रिय", "mr-IN": "सर्वाधिक पसंतीचे" },
-  festive: { "en-IN": "FESTIVE PICK", "hi-IN": "त्योहार स्पेशल", "mr-IN": "सण विशेष निवड" },
-  wholesale: { "en-IN": "WHOLESALE RATE", "hi-IN": "थोक विशेष दर", "mr-IN": "घाऊक खास दर" },
-  newarrival: { "en-IN": "NEW ARRIVAL", "hi-IN": "नया कलेक्शन", "mr-IN": "नवीन आगमन" },
-  valuepack: { "en-IN": "VALUE COMBO", "hi-IN": "वैल्यू कॉम्बो", "mr-IN": "व्हॅल्यू कॉम्बो" }
-};
-var PROMO_SETUPS = {
-  retail: {
-    "en-IN": "BUILT FOR EASY EVERYDAY HOME USE.\nNEAT, DURABLE FINISH FOR LONG SERVICE.\nREADY STOCK AT PROMOTIONAL PRICE.",
-    "hi-IN": "रोज़मर्रा के आसान घरेलू उपयोग के लिए उपयुक्त।\nमज़बूत और टिकाऊ फिनिश के साथ लंबे समय तक साथ।\nप्रमोशनल कीमत पर रेडी स्टॉक उपलब्ध।",
-    "mr-IN": "दैनंदिन सोप्या घरगुती वापरासाठी अत्यंत उपयुक्त.\nमजबूत व टिकाऊ फिनिशमुळे दीर्घकाळ टिकणारे.\nखास प्रमोशनल दरात रेडी स्टॉक उपलब्ध."
-  },
-  wholesale: {
-    "en-IN": "SPECIAL MARGIN FOR DEALERS & BULK BUYERS.\nUNIFORM PACKING READY FOR FAST DISPATCH.\nDIRECT WHOLESALE BOOKING ON WHATSAPP.",
-    "hi-IN": "डीलर व थोक खरीदारों के लिए विशेष मार्जिन।\nतेज़ डिस्पैच के लिए एकसमान सुरक्षित पैकिंग।\nव्हाट्सएप पर सीधी थोक बुकिंग सुविधा।",
-    "mr-IN": "विक्रेते व घाऊक खरेदीदारांसाठी खास मार्जिन.\nजलद डिस्पॅचसाठी एकसारखे सुरक्षित पॅकिंग.\nव्हॉट्सअॅपवर थेट घाऊक बुकिंग सुविधा."
-  },
-  festive: {
-    "en-IN": "BRIGHTENS POOJA, MANDAP & HOME DISPLAYS.\nLIGHTWEIGHT TO PLACE, STORE & REUSE.\nLIMITED FESTIVE SEASON BATCH AVAILABLE.",
-    "hi-IN": "पूजा, मंडप और घर की सजावट में खास निखार।\nरखने, संभालने और दोबारा उपयोग में आसान।\nसीमित त्योहार सीज़न स्टॉक उपलब्ध।",
-    "mr-IN": "पूजा, मखर आणि घर सजावटीला आकर्षक लूक.\nठेवायला, आवरायला आणि पुन्हा वापरायला सोपे.\nमर्यादित सणासुदीचा साठा उपलब्ध."
-  },
-  gift: {
-    "en-IN": "PRACTICAL CHOICE FOR WEDDING & RETURN GIFTS.\nPRESENTABLE LOOK SUITED FOR FAMILY EVENTS.\nCUSTOM QUANTITY SETS AVAILABLE ON ORDER.",
-    "hi-IN": "शादी व रिटर्न गिफ्ट के लिए उपयोगी पसंद।\nपारिवारिक आयोजनों के लिए आकर्षक प्रस्तुति।\nऑर्डर पर मनचाही मात्रा में सेट उपलब्ध।",
-    "mr-IN": "लग्नसराई व आहेरासाठी उपयुक्त भेटवस्तू.\nकौटुंबिक समारंभांसाठी आकर्षक मांडणी.\nऑर्डरनुसार हव्या त्या प्रमाणात सेट उपलब्ध."
-  }
-};
-var PURPOSE_PRESETS = {
-  kitchen: { "en-IN": "DAILY KITCHEN PREP, SERVING & ORGANIZING", "hi-IN": "रोज़ाना रसोई तैयारी, परोसने व व्यवस्थित रखने हेतु", "mr-IN": "दैनंदिन स्वयंपाक तयारी, वाढणे व मांडणीसाठी" },
-  decor: { "en-IN": "HOME, MANDAP & FESTIVE STAGE DECORATION", "hi-IN": "घर, मंडप और त्योहार मंच सजावट के लिए", "mr-IN": "घर, मखर आणि सणासुदीच्या सजावटीसाठी" },
-  gifting: { "en-IN": "WEDDING RETURN GIFTS & FESTIVE HAMPERS", "hi-IN": "शादी रिटर्न गिफ्ट और त्योहार हैंपर के लिए", "mr-IN": "लग्न आहेर व सणासुदीच्या भेटवस्तूंसाठी" },
-  storage: { "en-IN": "NEAT COUNTER, PANTRY & TRAVEL STORAGE", "hi-IN": "काउंटर, पैंट्री और सफ़र में सुरक्षित स्टोरेज", "mr-IN": "किचन ओटा, कपाट व प्रवासातील स्टोरेजसाठी" },
-  daily: { "en-IN": "CONVENIENT EVERYDAY HOME & SHOP UTILITY", "hi-IN": "घर व दुकान के सुविधाजनक दैनिक उपयोग हेतु", "mr-IN": "घर व दुकानातील सोयीस्कर दैनंदिन वापरासाठी" }
+var VOICES = [
+  { id: "in-f-warm", label: "INDIAN FEMALE 1 - WARM PROMO", pitch: 1.12, rate: 0.94, g: "f" },
+  { id: "in-f-crisp", label: "INDIAN FEMALE 2 - BRIGHT RETAIL", pitch: 1.24, rate: 1.03, g: "f" },
+  { id: "in-f-festive", label: "INDIAN FEMALE 3 - FESTIVE HOST", pitch: 1.18, rate: 0.98, g: "f" },
+  { id: "in-m-deep", label: "INDIAN MALE 1 - DEEP ANNOUNCER", pitch: 0.80, rate: 0.92, g: "m" },
+  { id: "in-m-retail", label: "INDIAN MALE 2 - SHOWROOM HOST", pitch: 0.88, rate: 1.02, g: "m" },
+  { id: "in-m-calm", label: "INDIAN MALE 3 - TRUSTED ADVISOR", pitch: 0.84, rate: 0.95, g: "m" }
+];
+var COPY = {
+  "en-IN": { how: "HOW IT WORKS IN ACTION", des: "DESIGNED FOR: ", mrp: "MRP", off: "OFFER", badge: "IN-USE SHOWCASE", pick: "SELECT AT LEAST 1 PRODUCT IMAGE FIRST." },
+  "hi-IN": { how: "रोज़मर्रा के उपयोग में कैसे काम करता है", des: "उपयोग: ", mrp: "एमआरपी", off: "ऑफर कीमत", badge: "प्रत्यक्ष उपयोग", pick: "कृपया पहले कम से कम 1 प्रोडक्ट फोटो चुनें।" },
+  "mr-IN": { how: "प्रत्यक्ष वापरात कसे उपयुक्त ठरते", des: "वापर: ", mrp: "एमआरपी", off: "ऑफर दर", badge: "प्रत्यक्ष वापर", pick: "कृपया आधी किमान 1 प्रॉडक्ट फोटो निवडा." }
 };
 var UNITS = {
   pcs: { "en-IN": "PCS", "hi-IN": "पीस", "mr-IN": "नग" },
@@ -83,29 +45,78 @@ var UNITS = {
   g: { "en-IN": "G", "hi-IN": "ग्राम", "mr-IN": "ग्रॅम" },
   kg: { "en-IN": "KG", "hi-IN": "किलो", "mr-IN": "किलो" }
 };
-var COPY = {
-  "en-IN": { how: "HOW IT WORKS IN ACTION", des: "DESIGNED FOR: ", mrp: "MRP", off: "OFFER", qty: "QTY", sz: "SIZE", vol: "VOL", wt: "WT", badge: "IN-USE SHOWCASE", pick: "SELECT AT LEAST ONE PRODUCT IMAGE FIRST." },
-  "hi-IN": { how: "रोज़मर्रा के उपयोग में कैसे काम करता है", des: "उपयोग: ", mrp: "एमआरपी", off: "ऑफर कीमत", qty: "मात्रा", sz: "साइज़", vol: "मात्रा", wt: "वजन", badge: "प्रत्यक्ष उपयोग", pick: "कृपया पहले कम से कम एक प्रोडक्ट फोटो चुनें।" },
-  "mr-IN": { how: "प्रत्यक्ष वापरात कसे उपयुक्त ठरते", des: "वापर: ", mrp: "एमआरपी", off: "ऑफर दर", qty: "प्रमाण", sz: "आकार", vol: "क्षमता", wt: "वजन", badge: "प्रत्यक्ष वापर", pick: "कृपया आधी किमान एक प्रॉडक्ट फोटो निवडा." }
-};
-function byId(id) { return document.getElementById(id); }
-function pick(o, k, fb) { return o && Object.prototype.hasOwnProperty.call(o, k) ? Reflect.get(o, k) : fb; }
-var enc = new TextEncoder(), combinedPdf = null, combinedJpg = null, combinedAudio = null, lastScript = "", firstLoadedImg = null;
-function curLang() { return byId("lang") ? (byId("lang").value || "en-IN") : "en-IN"; }
+var enc = new TextEncoder(), pdfBlob = null, jpgBlob = null, audBlob = null, scriptTxt = "", rotDeg = 0;
+function $(id) { return document.getElementById(id); }
 function up(s) { return String(s || "").toUpperCase(); }
-function st(msg, err) { var el = byId("status"); if (el) { el.style.color = err ? "#f87171" : "#38bdf8"; el.textContent = up(msg); } }
-window.addEventListener("error", function (ev) { st("JS ERROR: " + (ev.message || "ERROR") + " (LINE " + ev.lineno + ")", true); });
-document.querySelectorAll('input[type="text"], input[type="tel"], textarea').forEach(function (el) {
-  el.addEventListener("input", function () {
-    var p = el.selectionStart;
-    el.value = el.value.toUpperCase();
-    try { el.setSelectionRange(p, p); } catch (e) {}
-  });
+function lang() { return ($("lang") && $("lang").value) || "en-IN"; }
+function setMsg(m, err) { var el = $("status"); if (el) { el.style.color = err ? "#f87171" : "#38bdf8"; el.textContent = up(m); } }
+function val(id, fb) { var el = $(id); return el && el.value.trim() ? up(el.value.trim()) : (fb || ""); }
+function loadDefaults() {
+  var ls = localStorage.getItem("sh_lock_s") !== "0", lw = localStorage.getItem("sh_lock_w") !== "0";
+  if ($("lockShop")) $("lockShop").checked = ls;
+  if ($("lockWa")) $("lockWa").checked = lw;
+  if ($("shopName")) $("shopName").value = up(ls ? (localStorage.getItem("sh_s") || SHOP) : SHOP);
+  if ($("waNumber")) $("waNumber").value = up(lw ? (localStorage.getItem("sh_w") || MOB) : MOB);
+}
+function saveDefaults() {
+  if ($("lockShop")) { localStorage.setItem("sh_lock_s", $("lockShop").checked ? "1" : "0"); if ($("lockShop").checked) localStorage.setItem("sh_s", val("shopName", SHOP)); }
+  if ($("lockWa")) { localStorage.setItem("sh_lock_w", $("lockWa").checked ? "1" : "0"); if ($("lockWa").checked) localStorage.setItem("sh_w", val("waNumber", MOB)); }
+}
+loadDefaults();
+document.querySelectorAll('input[type="text"],input[type="tel"],textarea').forEach(function (el) {
+  el.addEventListener("input", function () { el.value = up(el.value); });
 });
-function loadLocked() {
-  var lockShop = localStorage.getItem("pdfhd_lock_shop") !== "0";
-  var lockWa = localStorage.getItem("pdfhd_lock_wa") !== "0";
-  if (byId("lockShop")) byId("lockShop").checked = lockShop;
-  if (byId("lockWa")) byId("lockWa").checked = lockWa;
-  var savedShop = localStorage.getItem("pdfhd_shop") || DEFAULT_SHOP;
-st("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);
+function fillVoices() {
+  var sel = $("voiceProfile"); if (!sel) return;
+  sel.textContent = "";
+  VOICES.forEach(function (v) { var o = document.createElement("option"); o.value = v.id; o.textContent = v.label; sel.appendChild(o); });
+}
+fillVoices();
+function speak(txt) {
+  if (!window.speechSynthesis || !txt) return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(txt), l = lang(), id = $("voiceProfile") ? $("voiceProfile").value : "in-f-warm";
+    var prof = VOICES.find(function (v) { return v.id === id; }) || VOICES.at(0);
+    var vs = window.speechSynthesis.getVoices() || new Array();
+    var inV = vs.find(function (v) { return (v.lang || "").toLowerCase() === l.toLowerCase(); }) || vs.find(function (v) { return (v.lang || "").toLowerCase().indexOf("en-in") === 0; });
+    if (inV) u.voice = inV;
+    u.lang = l; u.pitch = prof.pitch; u.rate = prof.rate;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function inferPurpose(file, im) {
+  var n = file.name.toLowerCase(), l = lang(), tall = im.height > im.width * 1.15;
+  if (/diya|lamp|ganpati|decor|toran|light/.test(n)) return l === "mr-IN" ? "सण व घर सजावटीसाठी आकर्षक वापर" : (l === "hi-IN" ? "त्योहार और घर सजावट के लिए उत्तम" : "FESTIVE & HOME DECORATION DISPLAY");
+  if (/box|jar|bottle|mixer|kitchen|tiff/.test(n)) return l === "mr-IN" ? "दैनंदिन स्वयंपाकघर व साठवणुकीसाठी उपयुक्त" : (l === "hi-IN" ? "रोज़ाना किचन और स्टोरेज उपयोग के लिए" : "DAILY KITCHEN PREP & STORAGE USE");
+  if (/gift|wed|hamper|set/.test(n)) return l === "mr-IN" ? "लग्नसराई व सणासुदीच्या आहेरासाठी उत्तम" : (l === "hi-IN" ? "शादी व त्योहार गिफ्टिंग के लिए शानदार" : "WEDDING & FESTIVE GIFTING READY");
+  return tall ? "COMPACT COUNTERTOP & VERTICAL DISPLAY USE" : "CLEAR EVERYDAY PRACTICAL USE";
+}
+if ($("files")) $("files").addEventListener("change", function () {
+  var f = $("files").files && $("files").files.item(0); if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var im = new Image();
+    im.onload = function () { if ($("purpose") && !$("purpose").value.trim()) $("purpose").value = up(inferPurpose(f, im)); };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+document.querySelectorAll("[data-preset]").forEach(function (b) { b.onclick = function () { var q = QUOTES[b.getAttribute("data-preset")]; if (q && $("offerQuote")) $("offerQuote").value = up(q[lang()] || q["en-IN"]); }; });
+document.querySelectorAll("[data-cta]").forEach(function (b) { b.onclick = function () { var c = CTAS[b.getAttribute("data-cta")]; if (c && $("cta")) $("cta").value = up(c[lang()] || c["en-IN"]); }; });
+if ($("rotBtn")) $("rotBtn").onclick = function () { rotDeg = (rotDeg + 90) % 360; setMsg("ROTATION: " + rotDeg + " DEG", false); };
+if ($("quoteSize")) $("quoteSize").oninput = function () { if ($("quoteSizeVal")) $("quoteSizeVal").textContent = $("quoteSize").value + "PX"; };
+if ($("speakBtn")) $("speakBtn").onclick = function () { speak(scriptTxt || (val("shopName", SHOP) + ". " + val("offerQuote") + ". " + val("purpose") + ". " + val("cta"))); };
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrap(c, t, mw, ml) { var ws = up(t).split(/\s+/).filter(Boolean), out = new Array(), ln = ""; ws.forEach(function (w) { var s = ln ? ln + " " + w : w; if (c.measureText(s).width > mw && ln) { out.push(ln); ln = w; } else ln = s; }); if (ln) out.push(ln); return out.slice(0, ml); }
+function dl(b, n) { var u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+function makePdf(pages, txt) {
+  var ps = new Array(), of = new Array(), pos = 0, kids = new Array(), nid = 3, sb = enc.encode(txt || SHOP);
+  function pb(u) { ps.push(u); pos += u.length; }
+  function psr(s) { pb(enc.encode(s)); }
+  function ob(n, arr) { of.push(pos); psr(n + " 0 obj\n"); arr.forEach(function (x) { if (typeof x === "string") psr(x); else pb(x); }); psr("\nendobj\n"); }
+  var pm = pages.map(function (pg) { var p = nid++, i = nid++, ct = nid++; kids.push(p + " 0 R"); return { p: p, i: i, ct: ct, jb: pg.jb, w: pg.w, h: pg.h }; });
+  var ef = nid++, fs = nid++, nm = nid++;
+  psr("%PDF-1.4\n");
+  ob(1, Array.of("<< /Type /Catalog /Pages 2 0 R /Names " + nm + " 0 R >>"));
+  st("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);

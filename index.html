@@ -163,6 +163,9 @@ button{width:100%;border:0;border-radius:12px;padding:13px;font-size:.92rem;font
 </div>
 <div id="output"></div>
 </div>
+<script>
+window.onerror = function (m, u, l) { document.getElementById("status").textContent = "ERROR LINE " + l + ": " + m; };
+</script>
 <script src="app.js?v=18"></script>
 </body>
 </html>

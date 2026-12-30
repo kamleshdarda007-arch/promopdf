@@ -252,5 +252,119 @@ if ($("genBtn")) $("genBtn").onclick = async function () {
 };
 if ($("dlPdfBtn")) $("dlPdfBtn").onclick = function () { if (pdfBlob) dl(pdfBlob, "SHIVAM-ENTERPRISE-CATALOG.pdf"); };
 if ($("dlJpgBtn")) $("dlJpgBtn").onclick = function () { if (jpgBlob) dl(jpgBlob, "SHIVAM-ENTERPRISE-IMAGE.jpg"); };
+var EXTRA_PRESETS = {
+  promo: {
+    target: "promo",
+    items: Array.of(
+      {
+        label: "VALUE SETUP",
+        "en-IN": "STRONG DAILY BUILD QUALITY\nDIRECT STORE PRICING - NO MIDDLEMAN\nREADY STOCK AT SHIVAM ENTERPRISE",
+        "hi-IN": "मज़बूत और टिकाऊ रोज़ाना उपयोग क्वालिटी\nसीधे स्टोर कीमत पर भारी बचत\nशिवम एंटरप्राइज में तुरंत स्टॉक उपलब्ध",
+        "mr-IN": "मजबूत आणि टिकाऊ दैनंदिन वापर दर्जा\nथेट दुकान दरात मोठी बचत\nशिवम एंटरप्राइजमध्ये त्वरित साठा उपलब्ध"
+      },
+      {
+        label: "FESTIVE SETUP",
+        "en-IN": "FRESH FESTIVE ARRIVAL COLLECTION\nATTRACTIVE FINISHING FOR HOME & GIFTING\nBOOK EARLY BEFORE STOCK RUNS OUT",
+        "hi-IN": "त्योहार का नया आकर्षक कलेक्शन\nघर सजावट और गिफ्टिंग के लिए शानदार\nस्टॉक खत्म होने से पहले बुक करें",
+        "mr-IN": "सणासुदीचे नवीन आकर्षक कलेक्शन\nघर सजावट आणि आहेरासाठी उत्तम निवड\nसाठा संपण्यापूर्वी आजच बुक करा"
+      },
+      {
+        label: "WHOLESALE SETUP",
+        "en-IN": "SPECIAL RATES FOR BULK & RETURN GIFTS\nUNIFORM PACKING IN BOX, DOZEN & SET\nFAST DISPATCH ACROSS MAHARASHTRA",
+        "hi-IN": "थोक और रिटर्न गिफ्ट पर विशेष दर\nबॉक्स, दर्जन और सेट में साफ़ पैकिंग\nतेज़ डिलीवरी सुविधा उपलब्ध",
+        "mr-IN": "घाऊक आणि रिटर्न गिफ्टसाठी खास दर\nबॉक्स, डझन आणि सेटमध्ये व्यवस्थित पॅकिंग\nजलद वितरण सेवा उपलब्ध"
+      }
+    )
+  },
+  badge: {
+    target: "badge",
+    items: Array.of(
+      { label: "BESTSELLER", "en-IN": "BESTSELLER PICK", "hi-IN": "सबसे ज़्यादा पसंद", "mr-IN": "सर्वाधिक पसंती" },
+      { label: "NEW ARRIVAL", "en-IN": "NEW ARRIVAL", "hi-IN": "नया कलेक्शन", "mr-IN": "नवीन आगमन" },
+      { label: "FESTIVE HIT", "en-IN": "FESTIVE SPECIAL", "hi-IN": "त्योहार स्पेशल", "mr-IN": "सण स्पेशल" },
+      { label: "BULK DEAL", "en-IN": "WHOLESALE DEAL", "hi-IN": "थोक ऑफर", "mr-IN": "घाऊक ऑफर" }
+    )
+  },
+  purpose: {
+    target: "purpose",
+    items: Array.of(
+      { label: "KITCHEN USE", "en-IN": "DAILY KITCHEN PREP & STORAGE", "hi-IN": "रोज़ाना किचन और स्टोरेज उपयोग", "mr-IN": "दैनंदिन स्वयंपाकघर व साठवणूक" },
+      { label: "DECOR USE", "en-IN": "HOME, MANDIR & FESTIVE DECOR", "hi-IN": "घर, मंदिर और त्योहार सजावट", "mr-IN": "घर, देवघर आणि सण सजावट" },
+      { label: "GIFT USE", "en-IN": "WEDDING & RETURN GIFTING", "hi-IN": "शादी और रिटर्न गिफ्टिंग", "mr-IN": "लग्नसराई आणि आहेर गिफ्टिंग" }
+    )
+  }
+};
+
+function mountExtraPresetBars() {
+  Object.keys(EXTRA_PRESETS).forEach(function (groupKey) {
+    var cfg = Reflect.get(EXTRA_PRESETS, groupKey);
+    var field = $(cfg.target);
+    if (!field || $("bar_" + groupKey)) return;
+    var bar = document.createElement("div");
+    bar.id = "bar_" + groupKey;
+    bar.style.display = "flex";
+    bar.style.flexWrap = "wrap";
+    bar.style.gap = "6px";
+    bar.style.margin = "6px 0";
+    cfg.items.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = item.label;
+      b.onclick = function () {
+        var l = lang();
+        field.value = up(Reflect.get(item, l) || Reflect.get(item, "en-IN"));
+      };
+      bar.appendChild(b);
+    });
+    field.parentNode.insertBefore(bar, field);
+  });
+}
+mountExtraPresetBars();
+
+function listRealVoices() {
+  var sel = $("voiceProfile");
+  if (!sel || !window.speechSynthesis) return;
+  var all = window.speechSynthesis.getVoices() || new Array();
+  var code = lang().toLowerCase().slice(0, 2);
+  var preferred = all.filter(function (v) {
+    var vl = (v.lang || "").toLowerCase();
+    return vl.indexOf(code) === 0 || vl.indexOf("mr") === 0 || vl.indexOf("hi") === 0 || vl.indexOf("en-in") === 0;
+  });
+  var pool = preferred.length ? preferred : all;
+  sel.textContent = "";
+  pool.forEach(function (v) {
+    var opt = document.createElement("option");
+    opt.value = "real::" + v.voiceURI;
+    opt.textContent = up(v.name + " [" + v.lang + "]");
+    sel.appendChild(opt);
+  });
+}
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = listRealVoices;
+if ($("lang")) $("lang").addEventListener("change", listRealVoices);
+listRealVoices();
+
+speak = function (txt) {
+  if (!window.speechSynthesis || !txt) return;
+  try {
+    window.speechSynthesis.cancel();
+    var selVal = $("voiceProfile") ? $("voiceProfile").value : "";
+    var uri = selVal.indexOf("real::") === 0 ? selVal.slice(6) : "";
+    var all = window.speechSynthesis.getVoices() || new Array();
+    var chosen = all.find(function (v) { return v.voiceURI === uri; }) || null;
+    String(txt).replace(/[•|]+/g, ". ").split(/[.!\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (line) {
+      var u = new SpeechSynthesisUtterance(line);
+      if (chosen) {
+        u.voice = chosen;
+        u.lang = chosen.lang;
+      } else {
+        u.lang = lang();
+      }
+      u.pitch = 1.0;
+      u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    });
+  } catch (e) {}
+};
 setMsg("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);
 

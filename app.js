@@ -366,5 +366,164 @@ speak = function (txt) {
     });
   } catch (e) {}
 };
+var DESIGN_THEMES = Array.of(
+  { id: "royal_gold", name: "ROYAL GOLD", a: "#0d1326", b: "#1d2d5c", c: "#2b3f75", glow: "rgba(250,204,21,0.28)", card: "rgba(10,15,30,0.88)", ac: "#facc15", ac2: "#fde68a", tx: "#f8fafc", mu: "#dbeafe", ink: "#0b1120" },
+  { id: "marigold_fest", name: "MARIGOLD FESTIVE", a: "#2d0c18", b: "#8a2315", c: "#d97706", glow: "rgba(253,224,71,0.32)", card: "rgba(26,9,16,0.86)", ac: "#fbbf24", ac2: "#fef08a", tx: "#fffbeb", mu: "#fed7aa", ink: "#1c0a09" },
+  { id: "peacock_teal", name: "PEACOCK TEAL", a: "#04242b", b: "#0c5964", c: "#14b8a6", glow: "rgba(94,234,212,0.30)", card: "rgba(4,28,34,0.86)", ac: "#5eead4", ac2: "#fde047", tx: "#f0fdfa", mu: "#ccfbf1", ink: "#042026" },
+  { id: "ruby_velvet", name: "RUBY VELVET", a: "#230714", b: "#6d1137", c: "#be185d", glow: "rgba(251,113,133,0.30)", card: "rgba(24,6,15,0.86)", ac: "#fda4af", ac2: "#fef08a", tx: "#fff1f2", mu: "#fecdd3", ink: "#240614" },
+  { id: "botanical_sage", name: "BOTANICAL SAGE", a: "#07261c", b: "#14533d", c: "#4d7c0f", glow: "rgba(190,242,100,0.26)", card: "rgba(7,28,20,0.86)", ac: "#bef264", ac2: "#fde68a", tx: "#f7fee7", mu: "#d9f99d", ink: "#0a2417" },
+  { id: "copper_espresso", name: "COPPER ESPRESSO", a: "#1b100b", b: "#4a2515", c: "#b45309", glow: "rgba(253,186,116,0.30)", card: "rgba(24,13,9,0.88)", ac: "#fdba74", ac2: "#fef08a", tx: "#fff7ed", mu: "#ffedd5", ink: "#1c0d07" },
+  { id: "midnight_sapphire", name: "SAPPHIRE LUXE", a: "#090d1f", b: "#1e1b4b", c: "#4338ca", glow: "rgba(165,180,252,0.32)", card: "rgba(10,12,30,0.88)", ac: "#a5b4fc", ac2: "#fde047", tx: "#eef2ff", mu: "#c7d2fe", ink: "#0c1026" },
+  { id: "ivory_pearl", name: "IVORY PEARL", a: "#f8fafc", b: "#e2e8f0", c: "#cbd5e1", glow: "rgba(217,119,6,0.18)", card: "rgba(15,23,42,0.92)", ac: "#f59e0b", ac2: "#fde68a", tx: "#f8fafc", mu: "#e2e8f0", ink: "#0f172a" }
+);
+var selectedDesignTheme = DESIGN_THEMES.at(0);
+
+function mountThemeSwatches() {
+  var host = $("theme");
+  if (!host || $("designThemeBar")) return;
+  var bar = document.createElement("div");
+  bar.id = "designThemeBar";
+  bar.style.display = "grid";
+  bar.style.gridTemplateColumns = "repeat(4, 1fr)";
+  bar.style.gap = "6px";
+  bar.style.margin = "8px 0";
+  DESIGN_THEMES.forEach(function (dt) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = dt.name;
+    btn.style.margin = "0";
+    btn.style.padding = "9px 6px";
+    btn.style.fontSize = "11px";
+    btn.style.fontWeight = "800";
+    btn.style.borderRadius = "10px";
+    btn.style.cursor = "pointer";
+    btn.style.color = dt.ink;
+    btn.style.border = "2px solid " + dt.ac;
+    btn.style.background = "linear-gradient(135deg, " + dt.ac + ", " + dt.ac2 + ")";
+    btn.onclick = function () {
+      selectedDesignTheme = dt;
+      BGS.custom = Array.of(dt.a, dt.b, dt.c, dt.ac, dt.tx, dt.mu);
+      var opt = host.querySelector('option[value="custom"]');
+      if (!opt) {
+        opt = document.createElement("option");
+        opt.value = "custom";
+        opt.textContent = dt.name;
+        host.appendChild(opt);
+      } else {
+        opt.textContent = dt.name;
+      }
+      host.value = "custom";
+      setMsg("THEME APPLIED: " + dt.name, false);
+    };
+    bar.appendChild(btn);
+  });
+  host.parentNode.insertBefore(bar, host.nextSibling);
+}
+mountThemeSwatches();
+
+var ROLE_VOICES = Array.of(
+  { id: "role_f_soft", label: "FEMALE 1 - WARM INDIAN PROMO", g: "f", pitch: 1.09, rate: 0.91 },
+  { id: "role_f_bright", label: "FEMALE 2 - BRIGHT SHOWROOM", g: "f", pitch: 1.18, rate: 0.99 },
+  { id: "role_m_deep", label: "MALE 1 - DEEP ANNOUNCER", g: "m", pitch: 0.84, rate: 0.90 },
+  { id: "role_m_host", label: "MALE 2 - ENERGETIC HOST", g: "m", pitch: 0.93, rate: 0.98 }
+);
+
+function refreshVoiceMenu() {
+  var sel = $("voiceProfile");
+  if (!sel) return;
+  var prev = sel.value;
+  var all = window.speechSynthesis ? (window.speechSynthesis.getVoices() || new Array()) : new Array();
+  var langCode = lang().toLowerCase().slice(0, 2);
+  var regional = all.filter(function (v) {
+    var vl = (v.lang || "").toLowerCase();
+    return vl.indexOf(langCode) === 0 || vl.indexOf("mr") === 0 || vl.indexOf("hi") === 0 || vl.indexOf("en-in") === 0;
+  });
+  sel.textContent = "";
+  ROLE_VOICES.forEach(function (rv) {
+    var o = document.createElement("option");
+    o.value = rv.id;
+    o.textContent = rv.label;
+    sel.appendChild(o);
+  });
+  regional.forEach(function (v) {
+    var o = document.createElement("option");
+    o.value = "dev::" + v.voiceURI;
+    o.textContent = up("DEVICE: " + v.name + " (" + v.lang + ")");
+    sel.appendChild(o);
+  });
+  if (prev && Array.from(sel.options).some(function (op) { return op.value === prev; })) {
+    sel.value = prev;
+  }
+}
+refreshVoiceMenu();
+setTimeout(refreshVoiceMenu, 400);
+setTimeout(refreshVoiceMenu, 1400);
+setTimeout(refreshVoiceMenu, 2800);
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoiceMenu;
+if ($("lang")) $("lang").addEventListener("change", refreshVoiceMenu);
+
+speak = function (txt) {
+  if (!window.speechSynthesis || !txt) return;
+  try {
+    window.speechSynthesis.cancel();
+    var all = window.speechSynthesis.getVoices() || new Array();
+    var selVal = $("voiceProfile") ? $("voiceProfile").value : "role_f_soft";
+    var l = lang().toLowerCase();
+    var chosen = null;
+    var pitch = 1.0;
+    var rate = 0.94;
+    if (selVal.indexOf("dev::") === 0) {
+      var uri = selVal.slice(5);
+      chosen = all.find(function (v) { return v.voiceURI === uri; }) || null;
+    } else {
+      var role = ROLE_VOICES.find(function (r) { return r.id === selVal; }) || ROLE_VOICES.at(0);
+      pitch = role.pitch;
+      rate = role.rate;
+      var targets = l.indexOf("mr") === 0 ? Array.of("mr", "hi", "en-in") : (l.indexOf("hi") === 0 ? Array.of("hi", "mr", "en-in") : Array.of("en-in", "en"));
+      for (var i = 0; i < targets.length && !chosen; i++) {
+        var tg = targets.at(i);
+        var list = all.filter(function (v) { return (v.lang || "").toLowerCase().indexOf(tg) === 0; });
+        var genderHit = list.find(function (v) {
+          var nm = (v.name || "").toLowerCase();
+          return role.g === "m" ? /male|man|rishi|prabhat|madhur|manohar|hemant/.test(nm) : /female|woman|lekha|swara|neerja|aditi|heera|kalpana/.test(nm);
+        });
+        chosen = genderHit || list.at(0) || null;
+      }
+    }
+    String(txt).replace(/[•|]+/g, ". ").split(/[.!\n]+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (line) {
+      var u = new SpeechSynthesisUtterance(line);
+      if (chosen) {
+        u.voice = chosen;
+        u.lang = chosen.lang;
+      } else {
+        u.lang = lang();
+      }
+      u.pitch = pitch;
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    });
+  } catch (e) {}
+};
+
+var origToBlob = HTMLCanvasElement.prototype.toBlob;
+HTMLCanvasElement.prototype.toBlob = function (cb, type, q) {
+  if (this.width >= 1080 && this.height >= 1080 && selectedDesignTheme) {
+    var ctx = this.getContext("2d");
+    ctx.save();
+    var glow = ctx.createRadialGradient(this.width * 0.28, this.height * 0.42, 40, this.width * 0.28, this.height * 0.42, this.width * 0.48);
+    glow.addColorStop(0, selectedDesignTheme.glow);
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = selectedDesignTheme.ac;
+    ctx.strokeRect(16, 16, this.width - 32, this.height - 32);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = selectedDesignTheme.ac2;
+    ctx.strokeRect(32, 32, this.width - 64, this.height - 64);
+    ctx.restore();
+  }
+  return origToBlob.call(this, cb, type, q);
+};
 setMsg("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);
 

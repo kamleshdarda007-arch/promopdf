@@ -119,4 +119,98 @@ function makePdf(pages, txt) {
   var ef = nid++, fs = nid++, nm = nid++;
   psr("%PDF-1.4\n");
   ob(1, Array.of("<< /Type /Catalog /Pages 2 0 R /Names " + nm + " 0 R >>"));
-  st("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);
+  ob(2, Array.of("<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pm.length + " >>"));
+  pm.forEach(function (m) {
+    ob(m.p, Array.of("<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 " + m.i + " 0 R >> >> /MediaBox [0 0 " + m.w + " " + m.h + "] /Contents " + m.ct + " 0 R >>"));
+    ob(m.i, Array.of("<< /Type /XObject /Subtype /Image /Width " + m.w + " /Height " + m.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + m.jb.length + " >>\nstream\n", m.jb, "\nendstream"));
+    var q = "q\n" + m.w + " 0 0 " + m.h + " 0 0 cm\n/Im0 Do\nQ\n";
+    ob(m.ct, Array.of("<< /Length " + q.length + " >>\nstream\n" + q + "endstream"));
+  });
+  ob(ef, Array.of("<< /Type /EmbeddedFile /Subtype /text#2Fplain /Length " + sb.length + " >>\nstream\n", sb, "\nendstream"));
+  ob(fs, Array.of("<< /Type /Filespec /F (voice-script.txt) /EF << /F " + ef + " 0 R >> >>"));
+  ob(nm, Array.of("<< /EmbeddedFiles << /Names [(voice-script.txt) " + fs + " 0 R] >> >>"));
+  var xr = pos, tot = of.length + 1;
+  psr("xref\n0 " + tot + "\n0000000000 65535 f \n");
+  of.forEach(function (v) { psr(String(v).padStart(10, "0") + " 00000 n \n"); });
+  psr("trailer\n<< /Size " + tot + " /Root 1 0 R >>\nstartxref\n" + xr + "\n%%EOF");
+  return new Blob(ps, { type: "application/pdf" });
+}
+if ($("genBtn")) $("genBtn").onclick = async function () {
+  saveDefaults();
+  var l = lang(), cp = COPY[l] || COPY["en-IN"], fs = ($("files") && $("files").files) ? Array.from($("files").files) : new Array();
+  if (!fs.length) { setMsg(cp.pick, true); return; }
+  var mode = $("pageFormat") ? $("pageFormat").value : "landscape";
+  var th = BGS[$("theme") ? $("theme").value : "sunset"] || BGS.sunset;
+  var shop = val("shopName", SHOP), wa = val("waNumber", MOB), badge = val("badge", cp.badge);
+  var qt = val("offerQuote", QUOTES.diwali[l]), cta = "WHATSAPP: " + wa + " - " + val("cta", CTAS.order[l]);
+  var mrp = val("mrpPrice"), off = val("offerPrice"), qty = val("qtyVal"), uk = $("qtyUnit") ? $("qtyUnit").value : "pcs";
+  var dims = new Array();
+  if (val("dimL")) dims.push('L ' + val("dimL") + '"');
+  if (val("dimB")) dims.push('B ' + val("dimB") + '"');
+  if (val("dimH")) dims.push('H ' + val("dimH") + '"');
+  var specParts = new Array();
+  if (dims.length) specParts.push("SIZE: " + dims.join(" X "));
+  if (val("volMl")) specParts.push("VOL: " + val("volMl") + " ML");
+  if (val("weightVal")) specParts.push("WT: " + val("weightVal") + " " + up($("weightUnit") ? $("weightUnit").value : "G"));
+  var spec = specParts.join(" | "), zoom = $("editZoom") ? (parseFloat($("editZoom").value) || 1) : 1;
+  var ox = $("editX") ? (parseFloat($("editX").value) || 0) : 0, oy = $("editY") ? (parseFloat($("editY").value) || 0) : 0;
+  var br = $("editBright") ? ($("editBright").value || 100) : 100, co = $("editContrast") ? ($("editContrast").value || 100) : 100;
+  var pages = new Array(), cvs = new Array(), pitch = new Array();
+  for (var i = 0; i < fs.length; i++) {
+    var f = fs.at(i), ttl = up(f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "PRODUCT");
+    var im = await new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { var m = new Image(); m.onload = function () { res(m); }; m.onerror = function () { rej(new Error("USE JPG OR PNG")); }; m.src = r.result; }; r.readAsDataURL(f); });
+    var use = val("purpose", up(inferPurpose(f, im)));
+    var W = mode === "portrait" ? 1080 : (mode === "landscape" ? 1920 : 1080), H = mode === "portrait" ? 1920 : 1080;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var c = cv.getContext("2d"); c.save();
+    if (mode === "circle") { c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) / 2 - 14, 0, Math.PI * 2); c.closePath(); c.clip(); }
+    if (mode === "hex") { c.beginPath(); Array.of(0, 1, 2, 3, 4, 5).forEach(function (k) { var a = Math.PI / 3 * k - Math.PI / 6, x = W / 2 + (Math.min(W, H) / 2 - 14) * Math.cos(a), y = H / 2 + (Math.min(W, H) / 2 - 14) * Math.sin(a); if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }); c.closePath(); c.clip(); }
+    var gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, th.at(0)); gr.addColorStop(0.6, th.at(1)); gr.addColorStop(1, th.at(2));
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    var wide = mode === "landscape", ix = wide ? 84 : 100, iy = wide ? 92 : 110, iw = wide ? 860 : W - 200, ih = wide ? 896 : (mode === "portrait" ? 760 : 410);
+    var dx = wide ? 984 : 100, dy = wide ? 92 : (mode === "portrait" ? 900 : 540), dw = wide ? 852 : W - 200, dh = wide ? 896 : (mode === "portrait" ? 900 : 420);
+    c.fillStyle = th.at(3); rr(c, ix, iy, iw, 110, 24); c.fill();
+    c.fillStyle = "#0b1120"; c.textAlign = "center"; c.font = "800 32px sans-serif";
+    wrap(c, qt, iw - 40, 2).forEach(function (ql, idx) { c.fillText(ql, ix + iw / 2, iy + 48 + idx * 36); });
+    c.textAlign = "left"; c.fillStyle = "#ffffff"; rr(c, ix, iy + 126, iw, ih - 126, 30); c.fill();
+    c.save(); rr(c, ix + 16, iy + 142, iw - 32, ih - 210, 20); c.clip();
+    c.filter = "brightness(" + br + "%) contrast(" + co + "%)";
+    c.translate(ix + iw / 2 + ox, iy + 142 + (ih - 210) / 2 + oy); c.rotate(rotDeg * Math.PI / 180);
+    var sc = Math.min((iw - 60) / im.width, (ih - 240) / im.height) * zoom;
+    c.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc); c.restore();
+    c.fillStyle = "#0f172a"; rr(c, ix + 24, iy + ih - 58, iw - 48, 44, 18); c.fill();
+    c.fillStyle = "#f8fafc"; c.font = "700 18px sans-serif"; c.fillText((spec || (cp.des + use)).slice(0, 56), ix + 40, iy + ih - 30);
+    c.fillStyle = "rgba(11,17,32,0.85)"; rr(c, dx, dy, dw, dh, 30); c.fill();
+    c.fillStyle = th.at(3); c.font = "800 20px sans-serif"; c.fillText(badge.slice(0, 24), dx + 34, dy + 48);
+    c.fillStyle = "#fde047"; c.textAlign = "right"; c.fillText(shop.slice(0, 24), dx + dw - 34, dy + 48); c.textAlign = "left";
+    c.fillStyle = th.at(4); c.font = "800 " + (wide ? 44 : 28) + "px sans-serif";
+    var ty = dy + 112; wrap(c, ttl, dw - 68, 2).forEach(function (ln) { c.fillText(ln, dx + 34, ty); ty += wide ? 52 : 34; });
+    c.fillStyle = th.at(5); c.font = "600 22px sans-serif";
+    wrap(c, use, dw - 68, 2).forEach(function (ln) { c.fillText(ln, dx + 34, ty + 14); ty += 30; });
+    var lines = val("promo") ? val("promo").split(/\n+/).filter(Boolean) : Array.of(use, qt);
+    c.fillStyle = th.at(4); lines.slice(0, 3).forEach(function (ln) { ty += 34; c.fillText(("- " + ln).slice(0, 46), dx + 34, ty + 16); });
+    if (mrp || off || qty) {
+      c.fillStyle = "#fde047"; c.font = "800 26px sans-serif";
+      c.fillText((mrp ? cp.mrp + " RS." + mrp + "  " : "") + (off ? cp.off + " RS." + off + "  " : "") + (qty ? qty + " " + (UNITS[uk][l] || up(uk)) : ""), dx + 34, dy + dh - 104);
+    }
+    c.fillStyle = th.at(3); rr(c, dx + 34, dy + dh - 76, dw - 68, 52, 16); c.fill();
+    c.fillStyle = "#0b1120"; c.font = "800 20px sans-serif"; c.fillText(cta.slice(0, 48), dx + 52, dy + dh - 44);
+    c.restore(); cvs.push(cv);
+    var jb = await new Promise(function (res) { cv.toBlob(res, "image/jpeg", 0.94); });
+    pages.push({ jb: new Uint8Array(await jb.arrayBuffer()), w: W, h: H });
+    pitch.push(shop + ". " + ttl + ". " + qt + ". " + use + ". " + cta);
+  }
+  scriptTxt = pitch.join("\n"); pdfBlob = makePdf(pages, scriptTxt);
+  var sh = document.createElement("canvas"); sh.width = cvs.at(0).width; sh.height = cvs.reduce(function (a, b) { return a + b.height; }, 0);
+  var scx = sh.getContext("2d"), py = 0; cvs.forEach(function (v) { scx.drawImage(v, 0, py); py += v.height; });
+  jpgBlob = await new Promise(function (res) { sh.toBlob(res, "image/jpeg", 0.92); });
+  if ($("dlPdfBtn")) $("dlPdfBtn").hidden = false;
+  if ($("dlJpgBtn")) $("dlJpgBtn").hidden = false;
+  if ($("output")) { $("output").textContent = ""; var img = document.createElement("img"); img.src = URL.createObjectURL(jpgBlob); $("output").appendChild(img); }
+  if ($("autoSpeak") && $("autoSpeak").checked) speak(scriptTxt);
+  setMsg("READY: 1 COMBINED PDF (" + pages.length + " PAGE) - " + shop + " | " + wa, false);
+};
+if ($("dlPdfBtn")) $("dlPdfBtn").onclick = function () { if (pdfBlob) dl(pdfBlob, "SHIVAM-ENTERPRISE-CATALOG.pdf"); };
+if ($("dlJpgBtn")) $("dlJpgBtn").onclick = function () { if (jpgBlob) dl(jpgBlob, "SHIVAM-ENTERPRISE-IMAGE.jpg"); };
+setMsg("READY (V18 ACTIVE) - SHIVAM ENTERPRISE | 9689195873", false);
+

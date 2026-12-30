@@ -25,14 +25,14 @@ var CTAS = {
   delivery: { "en-IN": "FAST HOME DELIVERY - BOOK ON WHATSAPP", "hi-IN": "तेज़ होम डिलीवरी - व्हाट्सएप पर बुक करें", "mr-IN": "जलद घरपोच सेवा - व्हॉट्सअॅपवर बुक करा" },
   visit: { "en-IN": "VISIT SHOWROOM FOR LIVE DEMO", "hi-IN": "लाइव डेमो के लिए शोरूम पधारें", "mr-IN": "प्रत्यक्ष डेमोसाठी शोरूमला भेट द्या" }
 };
-var VOICES = [
-  { id: "in-f-warm", label: "INDIAN FEMALE 1 - WARM PROMO", pitch: 1.12, rate: 0.94, g: "f" },
-  { id: "in-f-crisp", label: "INDIAN FEMALE 2 - BRIGHT RETAIL", pitch: 1.24, rate: 1.03, g: "f" },
-  { id: "in-f-festive", label: "INDIAN FEMALE 3 - FESTIVE HOST", pitch: 1.18, rate: 0.98, g: "f" },
-  { id: "in-m-deep", label: "INDIAN MALE 1 - DEEP ANNOUNCER", pitch: 0.80, rate: 0.92, g: "m" },
-  { id: "in-m-retail", label: "INDIAN MALE 2 - SHOWROOM HOST", pitch: 0.88, rate: 1.02, g: "m" },
-  { id: "in-m-calm", label: "INDIAN MALE 3 - TRUSTED ADVISOR", pitch: 0.84, rate: 0.95, g: "m" }
-];
+var VOICES = Array.of(
+  { id: "in-f-warm", label: "FEMALE 1 - NATURAL WARM (MR / HI / EN)", pitch: 1.03, rate: 0.92, g: "f" },
+  { id: "in-f-crisp", label: "FEMALE 2 - CLEAR RETAIL (MR / HI / EN)", pitch: 1.07, rate: 0.96, g: "f" },
+  { id: "in-f-festive", label: "FEMALE 3 - SOFT FESTIVE (MR / HI / EN)", pitch: 1.01, rate: 0.90, g: "f" },
+  { id: "in-m-deep", label: "MALE 1 - NATURAL ANNOUNCER (MR / HI / EN)", pitch: 0.91, rate: 0.91, g: "m" },
+  { id: "in-m-retail", label: "MALE 2 - SHOWROOM HOST (MR / HI / EN)", pitch: 0.95, rate: 0.95, g: "m" },
+  { id: "in-m-calm", label: "MALE 3 - CALM ADVISOR (MR / HI / EN)", pitch: 0.93, rate: 0.89, g: "m" }
+);
 var COPY = {
   "en-IN": { how: "HOW IT WORKS IN ACTION", des: "DESIGNED FOR: ", mrp: "MRP", off: "OFFER", badge: "IN-USE SHOWCASE", pick: "SELECT AT LEAST 1 PRODUCT IMAGE FIRST." },
   "hi-IN": { how: "रोज़मर्रा के उपयोग में कैसे काम करता है", des: "उपयोग: ", mrp: "एमआरपी", off: "ऑफर कीमत", badge: "प्रत्यक्ष उपयोग", pick: "कृपया पहले कम से कम 1 प्रोडक्ट फोटो चुनें।" },
@@ -67,23 +67,62 @@ loadDefaults();
 document.querySelectorAll('input[type="text"],input[type="tel"],textarea').forEach(function (el) {
   el.addEventListener("input", function () { el.value = up(el.value); });
 });
-function fillVoices() {
-  var sel = $("voiceProfile"); if (!sel) return;
-  sel.textContent = "";
-  VOICES.forEach(function (v) { var o = document.createElement("option"); o.value = v.id; o.textContent = v.label; sel.appendChild(o); });
+function guessGender(v) {
+  var s = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+  if (/female|woman|girl|lekha|aditi|raveena|kajal|swara|ananya|neerja|heera|kalpana|sangeeta|aarohi|shruti|maya|nisha|google.*marathi|google.*हिन्दी|google.*hindi/.test(s)) return "f";
+  if (/male|man|boy|rishi|prabhat|madhur|manohar|hemant|arjun|vikram|rohan/.test(s)) return "m";
+  return "";
 }
+function pickBestVoice(l, gender) {
+  var vs = window.speechSynthesis ? (window.speechSynthesis.getVoices() || new Array()) : new Array();
+  var code = l.toLowerCase();
+  var chain = code === "mr-in"
+    ? Array.of("mr-in", "mr", "hi-in", "hi", "en-in")
+    : (code === "hi-in" ? Array.of("hi-in", "hi", "mr-in", "en-in") : Array.of("en-in", "en-gb", "en"));
+  for (var i = 0; i < chain.length; i++) {
+    var tag = chain.at(i);
+    var pool = vs.filter(function (v) { return (v.lang || "").toLowerCase().indexOf(tag) === 0; });
+    var byG = pool.find(function (v) { return guessGender(v) === gender; });
+    if (byG) return byG;
+    if (pool.length) return pool.at(0);
+  }
+  return null;
+}
+function fillVoices() {
+  var sel = $("voiceProfile");
+  if (!sel) return;
+  sel.textContent = "";
+  VOICES.forEach(function (v) {
+    var o = document.createElement("option");
+    o.value = v.id;
+    o.textContent = v.label;
+    sel.appendChild(o);
+  });
+}
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = fillVoices;
+if ($("lang")) $("lang").addEventListener("change", fillVoices);
 fillVoices();
 function speak(txt) {
   if (!window.speechSynthesis || !txt) return;
   try {
     window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(txt), l = lang(), id = $("voiceProfile") ? $("voiceProfile").value : "in-f-warm";
+    var l = lang();
+    var id = $("voiceProfile") ? $("voiceProfile").value : "in-f-warm";
     var prof = VOICES.find(function (v) { return v.id === id; }) || VOICES.at(0);
-    var vs = window.speechSynthesis.getVoices() || new Array();
-    var inV = vs.find(function (v) { return (v.lang || "").toLowerCase() === l.toLowerCase(); }) || vs.find(function (v) { return (v.lang || "").toLowerCase().indexOf("en-in") === 0; });
-    if (inV) u.voice = inV;
-    u.lang = l; u.pitch = prof.pitch; u.rate = prof.rate;
-    window.speechSynthesis.speak(u);
+    var chosen = pickBestVoice(l, prof.g);
+    var parts = String(txt).replace(/[•|]+/g, ". ").split(/[.!\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    parts.forEach(function (line) {
+      var u = new SpeechSynthesisUtterance(line);
+      if (chosen) {
+        u.voice = chosen;
+        u.lang = chosen.lang;
+      } else {
+        u.lang = l;
+      }
+      u.pitch = prof.pitch;
+      u.rate = prof.rate;
+      window.speechSynthesis.speak(u);
+    });
   } catch (e) {}
 }
 function inferPurpose(file, im) {
